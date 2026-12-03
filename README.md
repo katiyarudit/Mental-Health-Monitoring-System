@@ -1,116 +1,96 @@
 # MindSafe — AI-Powered Dynamic Mental Health Monitoring System
 
-> **Smart India Hackathon 2026 · Problem Statement ID: 26094**
-> Ministry of Women and Child Development · Govt. of India
+> **Next.js 15 + Node.js + TypeScript + MongoDB (Mongoose / Atlas)**
+
+MindSafe tracks, assesses, and supports victims through prolonged legal proceedings. It combines a Victim Mobile App and a Counsellor Web Dashboard in a single full-stack Next.js App Router application backed by MongoDB Atlas.
 
 ---
 
-## Overview
+## Tech Stack
 
-MindSafe is an AI Mental Health Monitoring System designed to track, assess, and support victims. It currently features a completed Phase-1 UI prototype (Victim App & Counsellor Dashboard) and the foundational Phase-2 backend infrastructure (Gateway, FastAPI, PostgreSQL).
+- **Framework:** Next.js 15 (App Router, React 19, TypeScript)
+- **Backend Runtime:** Node.js Next.js Route Handlers (`/api/v1/*`)
+- **Database & ODM:** MongoDB (MongoDB Atlas) with Mongoose 8
+- **Authentication & Validation:** JWT (`jsonwebtoken`), `bcryptjs`, `zod`
+- **Styling & UI:** Tailwind CSS v4, Recharts, Lucide React
 
-**Current Status:** Phase-2 architecture scaffolding is complete. The UI has been preserved and placed inside `apps/web`. Backend and Gateway logic are ready for the initial integration of Authentication and Case Management endpoints.
+---
 
-## Architecture
+## Project Structure
 
-```
-┌─────────────────────┐
-│   React Frontend    │  (Vite · Port 8443)
-│   apps/web/         │
-└─────────┬───────────┘
-          │ HTTP
-┌─────────▼───────────┐
-│  Node.js Gateway    │  (Express · Port 3001)
-│  services/api-gateway
-└─────────┬───────────┘
-          │ HTTP Proxy
-┌─────────▼───────────┐
-│  Python FastAPI     │  (Uvicorn · Port 8000)
-│  services/backend/  │  REST API · SQLAlchemy
-└─────────┬───────────┘
-          │ asyncpg
-┌─────────▼───────────┐
-│  PostgreSQL 16      │  (Docker · Port 5432)
-│  database/          │
-└─────────────────────┘
-```
-
-## Repository Structure
-
-A monorepo structure designed for scalability and clear separation of concerns:
-
-```
-SIH 2026/
-├── apps/
-│   └── web/                   ← React 19 Frontend (Phase 1 prototype)
-├── services/
-│   ├── api-gateway/           ← Node.js Express Gateway
-│   └── backend/               ← Python FastAPI Backend
-├── database/                  ← PostgreSQL migrations & seeds
-├── ai/                        ← [Placeholder] Future AI modules (nlp, speech, distress, explainability)
-├── design/                    ← [Placeholder] Design assets & system documentation
-├── docs/                      ← [Placeholder] Technical documentation
-├── scripts/                   ← [Placeholder] Utility scripts
-├── tests/                     ← [Placeholder] Integration/E2E tests
-├── docker-compose.yml         ← PostgreSQL + pgAdmin infrastructure
-├── .env.example               ← Environment configuration template
-└── README.md                  ← Project documentation
+```text
+src/
+├── app/
+│   ├── api/
+│   │   ├── health/route.ts                     # GET /api/health
+│   │   └── v1/
+│   │       ├── auth/{login,me}/route.ts        # Counsellor JWT auth
+│   │       ├── dashboard/summary/route.ts      # Live KPI metrics
+│   │       ├── cases/...                       # Cases, status, escalate, notes, hearings, analytics, explanation
+│   │       ├── alerts/...                      # List, acknowledge, resolve, dismiss
+│   │       └── users/[userId]/...              # Profile, consent, check-ins, voice-check-ins, trajectory, notifications
+│   ├── globals.css
+│   ├── layout.tsx
+│   └── page.tsx
+├── components/                                 # Design system components
+├── dashboard/                                  # Counsellor Web Dashboard
+├── mobile/                                     # Victim Mobile App & Calming/Grounding Toolkit
+├── lib/
+│   ├── mongodb.ts                              # Cached Mongoose connection
+│   ├── auth.ts                                 # JWT & counsellor/case authorization helpers
+│   ├── riskEngine.ts                           # Deterministic baseline, temporal, alert & explainability engine
+│   └── checkInService.ts                       # Shared check-in persistence & alert triggers
+├── models/                                     # Mongoose schemas (Counsellor, User, Case, CheckIn, Alert, CaseNote, Hearing, Notification, ConsentLog)
+├── scripts/seed.ts                             # MongoDB Atlas demo data seeder
+└── services/                                   # Typed frontend API clients (Axios)
 ```
 
-## Prerequisites
+---
 
-| Tool | Version |
-|------|---------|
-| Node.js | 20+ |
-| Python | 3.11+ |
-| Docker & Docker Compose | Latest |
+## Setup Instructions
 
-## Setup Instructions & Development Commands
+### 1. Configure Environment Variables
+Copy `.env.example` to `.env.local` and set your **MongoDB Atlas** connection string and JWT secret:
 
-### 1. Environment Setup
 ```bash
-copy .env.example .env
-```
-Update configuration parameters within `.env` as needed.
-
-### 2. Start the Database
-```bash
-docker compose up -d
-# Schema & seed data load automatically on first run
-# pgAdmin available at http://localhost:5050 (admin@mindsafe.dev / admin)
+cp .env.example .env.local
 ```
 
-### 3. Start FastAPI Backend
-```bash
-cd services/backend
-python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate     # macOS/Linux
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+```env
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/mindsafe?retryWrites=true&w=majority
+JWT_SECRET=replace-with-a-secure-random-string
+JWT_EXPIRES_IN=7d
+NEXT_PUBLIC_API_BASE_URL=/api/v1
 ```
-API Documentation (Swagger): http://localhost:8000/docs
 
-### 4. Start API Gateway
+### 2. Install Dependencies
 ```bash
-cd services/api-gateway
 npm install
+```
+
+### 3. Seed MongoDB Atlas with Demo Data
+```bash
+npm run seed
+```
+Demo counsellor credentials created by the seeder:
+- **Email:** `dr.meera.iyer@wcd.gov.in`
+- **Password:** `password123`
+
+### 4. Run Locally
+```bash
 npm run dev
 ```
+Open **http://localhost:3000** in your browser.
 
-### 5. Start Frontend
-```bash
-cd apps/web
-npm install
-npm run dev
-```
+---
 
-## Future Components
+## Scripts
 
-The `ai/` folder contains structural placeholders for future intelligence modules:
-- `nlp/`: For analyzing text inputs and notes.
-- `speech/`: For processing voice-based check-ins.
-- `distress/`: Predictive modeling for alerting.
-- `explainability/`: XAI logic for transparent AI decision-making.
-
-*(Note: Advanced AI, Kafka, Redis, and external notification hooks like WhatsApp/IVRS are deferred to later phases).*
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start Next.js development server (`http://localhost:3000`) |
+| `npm run build` | Build production Next.js bundle |
+| `npm run start` | Serve production build |
+| `npm run typecheck` | Run TypeScript type check (`tsc --noEmit`) |
+| `npm test` | Run TypeScript risk engine unit tests |
+| `npm run seed` | Seed MongoDB with demo counsellor, cases, alerts, hearings, and notifications |

@@ -1,8 +1,12 @@
-# Dependencies
+# Dependencies / Next.js
 node_modules/
+.next/
+out/
 dist/
 build/
 .npm/
+next-env.d.ts
+*.tsbuildinfo
 
 # Python
 __pycache__/
