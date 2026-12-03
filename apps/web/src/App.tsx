@@ -77,14 +77,6 @@ export default function App() {
             <p className="text-slate-300 text-xs mt-0.5">AI Mental Health Monitoring System</p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-slate-300 bg-white/10 border border-white/10 px-3 py-1.5 rounded-full">
-            Smart India Hackathon 2026
-          </span>
-          <span className="text-xs text-slate-300 bg-white/10 border border-white/10 px-3 py-1.5 rounded-full">
-            Ministry of WCD · Govt. of India
-          </span>
-        </div>
       </header>
 
       {/* Hero */}
@@ -181,7 +173,7 @@ export default function App() {
       {/* Footer */}
       <footer className="border-t border-white/10 px-8 py-4 flex items-center justify-between flex-wrap gap-2">
         <p className="text-xs" style={{ color: '#AAB8D3' }}>
-          MindSafe · Built for Smart India Hackathon 2026 · Ministry of Women and Child Development
+          MindSafe
         </p>
         <div className="flex items-center gap-4">
           <span className="text-xs" style={{ color: '#AAB8D3' }}>🔒 Privacy-First</span>
