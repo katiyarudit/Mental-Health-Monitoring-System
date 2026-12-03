@@ -1,6 +1,7 @@
-import React, { useState } from "react";
-import { Card, AlertCard, SectionHeader, Chip, StatCard, Modal, Button, RiskBadge } from "../../components/ds";
+import React, { useState, useEffect } from "react";
+import { Card, Chip, StatCard, Modal, Button, RiskBadge } from "../../components/ds";
 import { alerts as initialAlerts } from "../../data/sampleData";
+import { acknowledgeAlert, getAlerts, resolveAlert } from "../../services/counsellor";
 
 interface AlertsPageProps {
   onSelectCase: (id: string) => void;
@@ -8,28 +9,80 @@ interface AlertsPageProps {
 
 export default function AlertsPage({ onSelectCase }: AlertsPageProps) {
   const [alertList, setAlertList] = useState(initialAlerts);
+  const [searchQuery, setSearchQuery] = useState("");
   const [filterSeverity, setFilterSeverity] = useState<"all" | "critical" | "high" | "moderate" | "low">("all");
   const [filterStatus, setFilterStatus] = useState<"all" | "active" | "resolved">("active");
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
   const [selectedAlert, setSelectedAlert] = useState<typeof initialAlerts[0] | null>(null);
 
-  const markResolved = (id: string) => {
+  useEffect(() => {
+    getAlerts()
+      .then((remote) => {
+        if (!Array.isArray(remote) || remote.length === 0) return;
+        const mapped = remote.map((r) => ({
+          id: r.id,
+          caseId: r.case_id,
+          victimName: "Anonymized Beneficiary",
+          caseNumber: r.case_id,
+          severity: (["low", "moderate", "high", "critical"].includes(r.severity)
+            ? r.severity
+            : "moderate") as "low" | "moderate" | "high" | "critical",
+          type: r.type,
+          message: r.message,
+          triggeredAt: r.created_at,
+          isRead: r.is_read,
+          isResolved: r.is_resolved,
+          aiExplanation: r.ai_explanation || "",
+        }));
+        setAlertList((prev) => {
+          const existingIds = new Set(prev.map((a) => a.id));
+          return [...mapped.filter((m) => !existingIds.has(m.id)), ...prev];
+        });
+      })
+      .catch(() => {
+        // Offline / demo mode keeps sampleData alerts
+      });
+  }, []);
+
+  const markResolved = async (id: string) => {
     setAlertList((prev) => prev.map((a) => (a.id === id ? { ...a, isResolved: true, isRead: true } : a)));
     if (selectedAlert?.id === id) setSelectedAlert(null);
+    try {
+      await resolveAlert(id);
+    } catch {
+      // Optimistic fallback when offline
+    }
   };
 
-  const markRead = (id: string) => {
+  const markRead = async (id: string) => {
     setAlertList((prev) => prev.map((a) => (a.id === id ? { ...a, isRead: true } : a)));
+    try {
+      await acknowledgeAlert(id);
+    } catch {
+      // Optimistic fallback when offline
+    }
+  };
+
+  const markAllRead = async () => {
+    const unreadIds = alertList.filter((a) => !a.isRead && !a.isResolved).map((a) => a.id);
+    setAlertList((prev) => prev.map((a) => ({ ...a, isRead: true })));
+    await Promise.allSettled(unreadIds.map((id) => acknowledgeAlert(id)));
   };
 
   const filtered = alertList
     .filter((a) => {
+      const q = searchQuery.trim().toLowerCase();
+      const searchOk =
+        !q ||
+        a.caseNumber.toLowerCase().includes(q) ||
+        a.type.toLowerCase().includes(q) ||
+        a.message.toLowerCase().includes(q);
       const severityOk = filterSeverity === "all" || a.severity === filterSeverity;
       const statusOk =
         filterStatus === "all" ||
         (filterStatus === "active" && !a.isResolved) ||
         (filterStatus === "resolved" && a.isResolved);
-      return severityOk && statusOk;
+      return searchOk && severityOk && statusOk;
     })
     .sort((a, b) => {
       const timeA = new Date(a.triggeredAt).getTime();
@@ -64,6 +117,16 @@ export default function AlertsPage({ onSelectCase }: AlertsPageProps) {
       {/* Filters */}
       <Card padding="md">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:flex-wrap">
+          <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+            <input
+              type="text"
+              placeholder="Search case no., type, or message..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-300"
+            />
+          </div>
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-xs text-slate-400 font-semibold">Status:</span>
             {(["all", "active", "resolved"] as const).map((s) => (
@@ -84,7 +147,7 @@ export default function AlertsPage({ onSelectCase }: AlertsPageProps) {
             <span className="text-xs text-slate-400 font-semibold">Sort:</span>
             <select
               value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value as any)}
+              onChange={(e) => setSortOrder(e.target.value as "newest" | "oldest")}
               className="text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-600 rounded-lg px-2.5 py-1.5 outline-none"
             >
               <option value="newest">Newest first</option>
@@ -93,7 +156,7 @@ export default function AlertsPage({ onSelectCase }: AlertsPageProps) {
           </div>
           {alertList.some((a) => !a.isRead && !a.isResolved) && (
             <button
-              onClick={() => setAlertList((prev) => prev.map((a) => ({ ...a, isRead: true })))}
+              onClick={markAllRead}
               className="text-xs text-navy-700 font-semibold hover:underline ml-auto"
             >
               Mark all read
@@ -169,18 +232,27 @@ export default function AlertsPage({ onSelectCase }: AlertsPageProps) {
                       </div>
                       
                       <div className="flex flex-row md:flex-col gap-2 min-w-[160px] shrink-0 w-full md:w-auto mt-4 md:mt-0">
-                         <Button variant="primary" size="sm" onClick={() => onSelectCase(alert.caseId)}>
+                         <Button variant="primary" size="sm" onClick={() => { markRead(alert.id); onSelectCase(alert.caseId); }}>
                            Review case
                          </Button>
-                         <Button variant="secondary" size="sm">
-                           Assign intervention
-                         </Button>
-                         <button 
-                           onClick={() => markResolved(alert.id)}
-                           className="px-3 py-2 text-xs font-semibold text-slate-500 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition-colors text-center"
+                         <Button
+                           variant="secondary"
+                           size="sm"
+                           onClick={() => {
+                             markRead(alert.id);
+                             setSelectedAlert(alert);
+                           }}
                          >
-                           Dismiss
-                         </button>
+                           Inspect details
+                         </Button>
+                         {!alert.isResolved && (
+                           <button
+                             onClick={() => markResolved(alert.id)}
+                             className="px-3 py-2 text-xs font-semibold text-slate-500 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition-colors text-center"
+                           >
+                             Dismiss
+                           </button>
+                         )}
                       </div>
                     </div>
                   </Card>

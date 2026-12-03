@@ -1,9 +1,16 @@
 import React, { useState } from "react";
 import { Card, Button, Modal, SectionHeader } from "../../components/ds";
+import CalmingToolkitModal from "../components/CalmingToolkitModal";
 
 export default function SupportScreen() {
   const [showEmergency, setShowEmergency] = useState(false);
   const [showContact, setShowContact] = useState(false);
+  const [showToolkit, setShowToolkit] = useState(false);
+  const [toolkitTab, setToolkitTab] = useState<"breathing" | "grounding">("breathing");
+  const [contactAction, setContactAction] = useState<"menu" | "message" | "book">("menu");
+  const [messageText, setMessageText] = useState("");
+  const [selectedSessionSlot, setSelectedSessionSlot] = useState("Fri, Sep 6 · 11:00 AM");
+  const [contactConfirmation, setContactConfirmation] = useState<string | null>(null);
 
   const resources = [
     {
@@ -69,6 +76,45 @@ export default function SupportScreen() {
         </button>
       </div>
 
+      {/* Calming & Grounding Toolkit CTA */}
+      <div className="px-5">
+        <Card padding="md" className="bg-safe-50 border-safe-200">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-11 h-11 bg-safe-100 rounded-xl flex items-center justify-center text-2xl shrink-0">
+              🌿
+            </div>
+            <div>
+              <p className="text-sm font-bold font-display text-navy-900">Calming &amp; Grounding Toolkit</p>
+              <p className="text-xs text-slate-600">Guided breathing timer &amp; 5-4-3-2-1 sensory grounding</p>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="primary"
+              size="sm"
+              className="flex-1"
+              onClick={() => {
+                setToolkitTab("breathing");
+                setShowToolkit(true);
+              }}
+            >
+              🌬️ Breathing Timer
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex-1"
+              onClick={() => {
+                setToolkitTab("grounding");
+                setShowToolkit(true);
+              }}
+            >
+              ✋ 5-4-3-2-1 Grounding
+            </Button>
+          </div>
+        </Card>
+      </div>
+
       {/* Counsellor card */}
       <div className="px-5">
         <Card padding="md" className="bg-navy-50 border-navy-100">
@@ -86,10 +132,28 @@ export default function SupportScreen() {
             </div>
           </div>
           <div className="flex gap-2">
-            <Button variant="primary" size="md" className="flex-1" onClick={() => setShowContact(true)}>
+            <Button
+              variant="primary"
+              size="md"
+              className="flex-1"
+              onClick={() => {
+                setContactAction("menu");
+                setContactConfirmation(null);
+                setShowContact(true);
+              }}
+            >
               📞 Call Now
             </Button>
-            <Button variant="secondary" size="md" className="flex-1">
+            <Button
+              variant="secondary"
+              size="md"
+              className="flex-1"
+              onClick={() => {
+                setContactAction("message");
+                setContactConfirmation(null);
+                setShowContact(true);
+              }}
+            >
               💬 Message
             </Button>
           </div>
@@ -212,7 +276,15 @@ export default function SupportScreen() {
       </Modal>
 
       {/* Contact Modal */}
-      <Modal open={showContact} onClose={() => setShowContact(false)} title="Contact Your Counsellor">
+      <Modal
+        open={showContact}
+        onClose={() => {
+          setShowContact(false);
+          setContactAction("menu");
+          setContactConfirmation(null);
+        }}
+        title="Contact Your Counsellor"
+      >
         <div className="space-y-4">
           <div className="flex items-center gap-3 p-4 bg-navy-50 rounded-xl">
             <div className="w-12 h-12 bg-navy-700 rounded-xl flex items-center justify-center text-white font-bold">MI</div>
@@ -221,33 +293,135 @@ export default function SupportScreen() {
               <p className="text-xs text-slate-500">Clinical Psychologist · Mumbai</p>
             </div>
           </div>
-          <p className="text-sm text-slate-600">Choose how you would like to reach out:</p>
-          <div className="space-y-2">
-            <a href="tel:+912212345678" className="flex items-center gap-3 p-3 bg-safe-50 rounded-xl hover:bg-safe-100 transition-smooth">
-              <span className="text-xl">📞</span>
-              <div>
-                <p className="text-sm font-semibold text-navy-900">Call Directly</p>
-                <p className="text-xs text-slate-500">Mon–Fri, 9 AM – 6 PM</p>
+
+          {contactConfirmation && (
+            <div className="p-3 rounded-xl bg-safe-50 border border-safe-200 text-xs font-semibold text-safe-800">
+              ✅ {contactConfirmation}
+            </div>
+          )}
+
+          {contactAction === "menu" && (
+            <>
+              <p className="text-sm text-slate-600">Choose how you would like to reach out:</p>
+              <div className="space-y-2">
+                <a href="tel:+912212345678" className="flex items-center gap-3 p-3 bg-safe-50 rounded-xl hover:bg-safe-100 transition-smooth">
+                  <span className="text-xl">📞</span>
+                  <div>
+                    <p className="text-sm font-semibold text-navy-900">Call Directly</p>
+                    <p className="text-xs text-slate-500">Mon–Fri, 9 AM – 6 PM</p>
+                  </div>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setContactConfirmation(null);
+                    setContactAction("message");
+                  }}
+                  className="w-full flex items-center gap-3 p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition-smooth text-left"
+                >
+                  <span className="text-xl">💬</span>
+                  <div>
+                    <p className="text-sm font-semibold text-navy-900">Send a Message</p>
+                    <p className="text-xs text-slate-500">Response within 2 hours</p>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setContactConfirmation(null);
+                    setContactAction("book");
+                  }}
+                  className="w-full flex items-center gap-3 p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition-smooth text-left"
+                >
+                  <span className="text-xl">📅</span>
+                  <div>
+                    <p className="text-sm font-semibold text-navy-900">Book a Session</p>
+                    <p className="text-xs text-slate-500">Next available: Sep 6, 11:00 AM</p>
+                  </div>
+                </button>
               </div>
-            </a>
-            <button className="w-full flex items-center gap-3 p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition-smooth text-left">
-              <span className="text-xl">💬</span>
-              <div>
-                <p className="text-sm font-semibold text-navy-900">Send a Message</p>
-                <p className="text-xs text-slate-500">Response within 2 hours</p>
+            </>
+          )}
+
+          {contactAction === "message" && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!messageText.trim()) return;
+                setContactConfirmation("Your encrypted message has been queued for Dr. Meera Iyer.");
+                setMessageText("");
+                setContactAction("menu");
+              }}
+              className="space-y-3"
+            >
+              <label className="block text-xs font-semibold text-slate-600">Message to Dr. Meera Iyer</label>
+              <textarea
+                rows={3}
+                required
+                placeholder="Share how you are feeling or request a callback..."
+                value={messageText}
+                onChange={(e) => setMessageText(e.target.value)}
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-navy-300"
+              />
+              <div className="flex gap-2">
+                <Button type="submit" variant="primary" size="md" className="flex-1">
+                  Send Message
+                </Button>
+                <Button type="button" variant="outline" size="md" onClick={() => setContactAction("menu")}>
+                  Back
+                </Button>
               </div>
-            </button>
-            <button className="w-full flex items-center gap-3 p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition-smooth text-left">
-              <span className="text-xl">📅</span>
-              <div>
-                <p className="text-sm font-semibold text-navy-900">Book a Session</p>
-                <p className="text-xs text-slate-500">Next available: Sep 6, 11:00 AM</p>
+            </form>
+          )}
+
+          {contactAction === "book" && (
+            <div className="space-y-3">
+              <p className="text-xs font-semibold text-slate-600">Select a preferred counselling slot:</p>
+              <div className="grid grid-cols-1 gap-2">
+                {["Fri, Sep 6 · 11:00 AM", "Sat, Sep 7 · 3:00 PM", "Mon, Sep 9 · 10:30 AM"].map((slot) => (
+                  <button
+                    key={slot}
+                    type="button"
+                    onClick={() => setSelectedSessionSlot(slot)}
+                    className={`p-3 rounded-xl border text-left text-xs font-bold transition-smooth ${
+                      selectedSessionSlot === slot
+                        ? "border-navy-600 bg-navy-50 text-navy-900"
+                        : "border-slate-200 text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    {slot}
+                  </button>
+                ))}
               </div>
-            </button>
-          </div>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="md"
+                  className="flex-1"
+                  onClick={() => {
+                    setContactConfirmation(`Session request confirmed for ${selectedSessionSlot}.`);
+                    setContactAction("menu");
+                  }}
+                >
+                  Confirm Slot
+                </Button>
+                <Button type="button" variant="outline" size="md" onClick={() => setContactAction("menu")}>
+                  Back
+                </Button>
+              </div>
+            </div>
+          )}
+
           <Button variant="outline" fullWidth onClick={() => setShowContact(false)}>Close</Button>
         </div>
       </Modal>
+
+      <CalmingToolkitModal
+        open={showToolkit}
+        onClose={() => setShowToolkit(false)}
+        initialTab={toolkitTab}
+      />
     </div>
   );
 }

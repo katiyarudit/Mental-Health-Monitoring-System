@@ -26,7 +26,8 @@ export default function MobileShell() {
   const [onboardingStep, setOnboardingStep] = useState(0);
   const [tab, setTab] = useState<Tab>("home");
   const [overlay, setOverlay] = useState<OverlayScreen>(null);
-  const [userId, setUserId] = useState<string>("11111111-1111-1111-1111-111111111111");
+  const [userId] = useState<string>("11111111-1111-1111-1111-111111111111");
+  const [unreadCount, setUnreadCount] = useState<number>(1);
 
   // ─── Onboarding Flow ──────────────────────────────────────────────────────────
   
@@ -57,7 +58,9 @@ export default function MobileShell() {
             <div className="flex items-center gap-3">
               <button onClick={() => setOverlay("notifications")} className="relative w-8 h-8 flex items-center justify-center text-white bg-navy-800 rounded-full">
                 <span className="text-sm">🔔</span>
-                <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-critical-500 rounded-full border-2 border-navy-950" />
+                {unreadCount > 0 && (
+                  <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-critical-500 rounded-full border-2 border-navy-950" />
+                )}
               </button>
             </div>
           </div>
@@ -78,7 +81,7 @@ export default function MobileShell() {
         ) : overlay === "trends" ? (
           <TrendsScreen userId={userId} />
         ) : overlay === "notifications" ? (
-          <NotificationsScreen onBack={closeOverlay} />
+          <NotificationsScreen userId={userId} onBack={closeOverlay} onUnreadChange={setUnreadCount} />
         ) : tab === "home" ? (
           <HomeScreen
             userId={userId}

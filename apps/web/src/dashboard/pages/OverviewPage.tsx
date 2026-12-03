@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   StatCard,
   AlertCard,
@@ -9,7 +9,8 @@ import {
   Avatar,
   RiskGauge,
 } from "../../components/ds";
-import { cases, alerts, riskDistribution, weeklyCheckIns } from "../../data/sampleData";
+import { cases, alerts, weeklyCheckIns } from "../../data/sampleData";
+import { getDashboardSummary, type DashboardSummary } from "../../services/counsellor";
 import {
   PieChart,
   Pie,
@@ -27,12 +28,86 @@ import {
 interface OverviewPageProps {
   onSelectCase: (id: string) => void;
   onGoAlerts: () => void;
+  onViewAllCases?: () => void;
 }
 
-export default function OverviewPage({ onSelectCase, onGoAlerts }: OverviewPageProps) {
+export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases }: OverviewPageProps) {
   const [alertList, setAlertList] = useState(alerts);
-  const unresolvedAlerts = alertList.filter((a) => !a.isResolved);
-  const criticalCases = cases.filter((c) => c.riskLevel === "critical" || c.riskLevel === "high");
+  const [districtFilter, setDistrictFilter] = useState("all");
+  const [riskFilter, setRiskFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [dateFilter, setDateFilter] = useState("");
+  const [liveSummary, setLiveSummary] = useState<DashboardSummary | null>(null);
+
+  useEffect(() => {
+    getDashboardSummary()
+      .then(setLiveSummary)
+      .catch(() => {
+        // Offline / demo fallback: silently rely on local sample data
+      });
+  }, []);
+
+  const districts = useMemo(
+    () => Array.from(new Set(cases.map((c) => c.city))).sort(),
+    []
+  );
+
+  const hasActiveFilters =
+    districtFilter !== "all" ||
+    riskFilter !== "all" ||
+    statusFilter !== "all" ||
+    dateFilter !== "";
+
+  const resetFilters = () => {
+    setDistrictFilter("all");
+    setRiskFilter("all");
+    setStatusFilter("all");
+    setDateFilter("");
+  };
+
+  const filteredCases = useMemo(() => {
+    return cases.filter((c) => {
+      if (districtFilter !== "all" && c.city !== districtFilter) return false;
+      if (riskFilter !== "all" && c.riskLevel !== riskFilter) return false;
+      if (statusFilter !== "all" && c.status !== statusFilter) return false;
+      if (dateFilter && c.lastCheckIn < dateFilter && c.hearingDate < dateFilter) return false;
+      return true;
+    });
+  }, [districtFilter, riskFilter, statusFilter, dateFilter]);
+
+  const filteredCaseIds = useMemo(() => new Set(filteredCases.map((c) => c.id)), [filteredCases]);
+
+  const unresolvedAlerts = alertList.filter(
+    (a) => !a.isResolved && (!hasActiveFilters || filteredCaseIds.has(a.caseId))
+  );
+  const criticalCases = filteredCases.filter(
+    (c) => c.riskLevel === "critical" || c.riskLevel === "high"
+  );
+
+  const dynamicDistribution = useMemo(() => {
+    const counts = { stable: 0, moderate: 0, high: 0, critical: 0 };
+    for (const c of filteredCases) {
+      counts[c.riskLevel] += 1;
+    }
+    return [
+      { name: "Stable", value: counts.stable, color: "#16A34A" },
+      { name: "Moderate", value: counts.moderate, color: "#D97706" },
+      { name: "High", value: counts.high, color: "#EA580C" },
+      { name: "Critical", value: counts.critical, color: "#E11D48" },
+    ];
+  }, [filteredCases]);
+
+  const statCounts = useMemo(() => {
+    const total = hasActiveFilters
+      ? filteredCases.length
+      : (liveSummary?.total_active_cases ?? filteredCases.length);
+    const criticalAndHigh = filteredCases.filter(
+      (c) => c.riskLevel === "critical" || c.riskLevel === "high"
+    ).length;
+    const moderate = filteredCases.filter((c) => c.riskLevel === "moderate").length;
+    const stable = filteredCases.filter((c) => c.riskLevel === "stable").length;
+    return { total, criticalAndHigh, moderate, stable };
+  }, [filteredCases, hasActiveFilters, liveSummary]);
 
   const markResolved = (id: string) => {
     setAlertList((prev) => prev.map((a) => (a.id === id ? { ...a, isResolved: true } : a)));
@@ -41,48 +116,56 @@ export default function OverviewPage({ onSelectCase, onGoAlerts }: OverviewPageP
   return (
     <div className="flex flex-col gap-6">
       {/* Page title */}
-      <div>
-        <h1 className="text-2xl font-bold font-display text-navy-900">Good morning, Counsellor</h1>
-        <p className="text-sm text-slate-500 mt-1">
-          Thu, 3 Sep 2026 · All cases under your supervision
-        </p>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="text-2xl font-bold font-display text-navy-900">Good morning, Counsellor</h1>
+          <p className="text-sm text-slate-500 mt-1">
+            Thu, 3 Sep 2026 · {hasActiveFilters ? `${filteredCases.length} matching cases` : "All cases under your supervision"}
+          </p>
+        </div>
+        {liveSummary && (
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-safe-50 text-safe-700 border border-safe-200">
+            <span className="w-2 h-2 rounded-full bg-safe-500" />
+            Live API Connected ({liveSummary.open_alerts} open alerts)
+          </span>
+        )}
       </div>
 
       {/* Stats row */}
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard
           label="Total Active Cases"
-          value="48"
-          sub="Across 6 districts"
+          value={statCounts.total}
+          sub={`Across ${districts.length} districts`}
           icon={<span className="text-xl">👥</span>}
           color="navy"
         />
         <StatCard
           label="Critical & High Risk"
-          value="11"
+          value={statCounts.criticalAndHigh}
           sub="Requires immediate review"
           icon={<span className="text-xl">🚨</span>}
           color="critical"
           trend="up"
-          trendValue="3 more than last week"
+          trendValue={`${unresolvedAlerts.length} open alerts`}
         />
         <StatCard
           label="Needs Attention"
-          value="15"
+          value={statCounts.moderate}
           sub="Monitoring closely (Moderate)"
           icon={<span className="text-xl">⚠️</span>}
           color="risk"
           trend="neutral"
-          trendValue="Same as last week"
+          trendValue="Pre-hearing watch"
         />
         <StatCard
           label="Stable"
-          value="22"
+          value={statCounts.stable}
           sub="Doing well"
           icon={<span className="text-xl">✅</span>}
           color="safe"
-          trend="neutral"
-          trendValue="2 more than last week"
+          trend="down"
+          trendValue={`${filteredCases.filter((c) => c.trend === "improving").length} improving`}
         />
       </div>
 
@@ -92,27 +175,51 @@ export default function OverviewPage({ onSelectCase, onGoAlerts }: OverviewPageP
           <span className="text-lg">⚙️</span>
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Filters</span>
         </div>
-        <select className="bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium rounded-xl px-4 py-2.5 outline-none focus:border-navy-500 focus:bg-white transition-colors cursor-pointer">
-          <option>All Districts</option>
-          <option>Mumbai</option>
-          <option>Pune</option>
-          <option>Nagpur</option>
-          <option>Thane</option>
+        <select
+          value={districtFilter}
+          onChange={(e) => setDistrictFilter(e.target.value)}
+          className="bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium rounded-xl px-4 py-2.5 outline-none focus:border-navy-500 focus:bg-white transition-colors cursor-pointer"
+        >
+          <option value="all">All Districts</option>
+          {districts.map((d) => (
+            <option key={d} value={d}>{d}</option>
+          ))}
         </select>
-        <select className="bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium rounded-xl px-4 py-2.5 outline-none focus:border-navy-500 focus:bg-white transition-colors cursor-pointer">
-          <option>All Risk Levels</option>
-          <option>Critical</option>
-          <option>High</option>
-          <option>Moderate</option>
-          <option>Stable</option>
+        <select
+          value={riskFilter}
+          onChange={(e) => setRiskFilter(e.target.value)}
+          className="bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium rounded-xl px-4 py-2.5 outline-none focus:border-navy-500 focus:bg-white transition-colors cursor-pointer"
+        >
+          <option value="all">All Risk Levels</option>
+          <option value="critical">Critical</option>
+          <option value="high">High</option>
+          <option value="moderate">Moderate</option>
+          <option value="stable">Stable</option>
         </select>
-        <select className="bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium rounded-xl px-4 py-2.5 outline-none focus:border-navy-500 focus:bg-white transition-colors cursor-pointer">
-          <option>All Case Statuses</option>
-          <option>Active</option>
-          <option>Pending Review</option>
-          <option>Closed</option>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium rounded-xl px-4 py-2.5 outline-none focus:border-navy-500 focus:bg-white transition-colors cursor-pointer"
+        >
+          <option value="all">All Case Statuses</option>
+          <option value="active">Active</option>
+          <option value="monitoring">Monitoring</option>
+          <option value="resolved">Resolved</option>
         </select>
-        <input type="date" className="bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium rounded-xl px-4 py-2.5 outline-none focus:border-navy-500 focus:bg-white transition-colors cursor-pointer" />
+        <input
+          type="date"
+          value={dateFilter}
+          onChange={(e) => setDateFilter(e.target.value)}
+          className="bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium rounded-xl px-4 py-2.5 outline-none focus:border-navy-500 focus:bg-white transition-colors cursor-pointer"
+        />
+        {hasActiveFilters && (
+          <button
+            onClick={resetFilters}
+            className="ml-auto text-xs font-semibold text-navy-700 bg-navy-50 hover:bg-navy-100 px-3 py-2 rounded-xl transition-colors"
+          >
+            Reset Filters
+          </button>
+        )}
       </div>
 
       {/* ── Upcoming Legal Milestones ───────────────────────────────── */}
@@ -306,11 +413,11 @@ export default function OverviewPage({ onSelectCase, onGoAlerts }: OverviewPageP
         <div className="flex flex-col gap-6">
           {/* Risk Overview */}
           <Card padding="lg">
-            <SectionHeader title="Risk Overview" subtitle="All 48 active cases" />
+            <SectionHeader title="Risk Overview" subtitle={`${filteredCases.length} matching cases`} />
             <ResponsiveContainer width="100%" height={160}>
               <PieChart>
                 <Pie
-                  data={riskDistribution}
+                  data={dynamicDistribution}
                   cx="50%"
                   cy="50%"
                   innerRadius={50}
@@ -318,7 +425,7 @@ export default function OverviewPage({ onSelectCase, onGoAlerts }: OverviewPageP
                   dataKey="value"
                   paddingAngle={3}
                 >
-                  {riskDistribution.map((entry, i) => (
+                  {dynamicDistribution.map((entry, i) => (
                     <Cell key={i} fill={entry.color} />
                   ))}
                 </Pie>
@@ -329,7 +436,7 @@ export default function OverviewPage({ onSelectCase, onGoAlerts }: OverviewPageP
               </PieChart>
             </ResponsiveContainer>
             <div className="space-y-1.5 mt-2">
-              {riskDistribution.map((d) => (
+              {dynamicDistribution.map((d) => (
                 <div key={d.name} className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: d.color }} />
@@ -372,6 +479,9 @@ export default function OverviewPage({ onSelectCase, onGoAlerts }: OverviewPageP
                   )}
                 </div>
               ))}
+              {criticalCases.length === 0 && (
+                <p className="text-xs text-slate-400 text-center py-4">No high or critical cases match the active filters.</p>
+              )}
             </div>
           </Card>
 
@@ -419,9 +529,11 @@ export default function OverviewPage({ onSelectCase, onGoAlerts }: OverviewPageP
       <Card padding="lg">
         <SectionHeader
           title="Recent Cases"
-          subtitle="Showing 6 of 48 cases"
+          subtitle={`Showing ${filteredCases.length} of ${cases.length} cases`}
           action={
-            <button className="text-xs text-navy-700 font-semibold hover:underline">View all cases →</button>
+            <button onClick={onViewAllCases} className="text-xs text-navy-700 font-semibold hover:underline">
+              View all cases →
+            </button>
           }
         />
         <div className="overflow-x-auto">
@@ -436,7 +548,7 @@ export default function OverviewPage({ onSelectCase, onGoAlerts }: OverviewPageP
               </tr>
             </thead>
             <tbody>
-              {cases.map((c) => (
+              {filteredCases.map((c) => (
                 <tr
                   key={c.id}
                   onClick={() => onSelectCase(c.id)}

@@ -2,13 +2,91 @@ import { apiClient } from './api';
 
 export interface CaseResponse {
   id: string;
+  caseNumber?: string;
   patientName: string;
+  caseType?: string;
+  court?: string;
+  city?: string;
   riskLevel: string;
   riskScore: number;
   trend: string;
   nextSession?: string;
   streak: number;
   status: string;
+}
+
+export interface DashboardSummary {
+  counsellors_on_duty: number;
+  avg_response_time: string;
+  total_active_cases: number;
+  cases_worsening: number;
+  cases_improving: number;
+  cases_stable: number;
+  open_alerts: number;
+  critical_alerts: number;
+  high_alerts: number;
+  medium_alerts: number;
+  moderate_alerts?: number;
+  low_alerts: number;
+  acknowledged_alerts: number;
+  resolved_alerts: number;
+}
+
+export interface CreateCasePayload {
+  case_number: string;
+  case_type: string;
+  court?: string;
+  city?: string;
+  risk_level?: 'stable' | 'moderate' | 'high' | 'critical';
+  risk_score?: number;
+  status?: 'active' | 'monitoring' | 'resolved';
+  next_hearing_date?: string;
+}
+
+export interface CaseStatusUpdatePayload {
+  status?: 'active' | 'monitoring' | 'resolved';
+  risk_level?: 'stable' | 'moderate' | 'high' | 'critical';
+  next_hearing_date?: string;
+}
+
+export interface CaseNoteItem {
+  id: string;
+  case_id: string;
+  content: string;
+  created_at: string | null;
+}
+
+export interface CaseHearingItem {
+  id: string;
+  case_id: string;
+  hearing_date: string;
+  hearing_type: string;
+  court?: string | null;
+  notes?: string | null;
+  created_at?: string | null;
+}
+
+export interface CreateHearingPayload {
+  hearing_date: string;
+  hearing_type: string;
+  court?: string;
+  notes?: string;
+}
+
+export interface CaseAnalyticsResult {
+  case_id: string;
+  latest_score: number | null;
+  previous_score: number | null;
+  delta: number;
+  trajectory: string;
+  trend_strength: string;
+  observations: number;
+  data_quality: string;
+  history: Array<{
+    timestamp: string | null;
+    risk_score: number | null;
+    risk_level: string | null;
+  }>;
 }
 
 export interface ExplainabilityResult {
@@ -88,6 +166,50 @@ export const dismissAlert = async (alertId: string): Promise<void> => {
   await apiClient.post(`/alerts/${alertId}/dismiss`);
 };
 
-export const addCaseNote = async (caseId: string, content: string): Promise<void> => {
-  await apiClient.post(`/cases/${caseId}/notes`, { content });
+export const addCaseNote = async (caseId: string, content: string): Promise<{ status: string; message: string; note?: CaseNoteItem }> => {
+  const response = await apiClient.post(`/cases/${encodeURIComponent(caseId)}/notes`, { content });
+  return response.data;
+};
+
+export const getCaseNotes = async (caseId: string): Promise<CaseNoteItem[]> => {
+  const response = await apiClient.get(`/cases/${encodeURIComponent(caseId)}/notes`);
+  return response.data;
+};
+
+export const getCaseHearings = async (caseId: string): Promise<CaseHearingItem[]> => {
+  const response = await apiClient.get(`/cases/${encodeURIComponent(caseId)}/hearings`);
+  return response.data;
+};
+
+export const addCaseHearing = async (caseId: string, payload: CreateHearingPayload): Promise<CaseHearingItem> => {
+  const response = await apiClient.post(`/cases/${encodeURIComponent(caseId)}/hearings`, payload);
+  return response.data;
+};
+
+export const getDashboardSummary = async (): Promise<DashboardSummary> => {
+  const response = await apiClient.get('/dashboard/summary');
+  return response.data;
+};
+
+export const createCase = async (payload: CreateCasePayload): Promise<CaseResponse> => {
+  const response = await apiClient.post('/cases', payload);
+  return response.data;
+};
+
+export const updateCaseStatus = async (caseId: string, payload: CaseStatusUpdatePayload) => {
+  const response = await apiClient.patch(`/cases/${encodeURIComponent(caseId)}/status`, payload);
+  return response.data;
+};
+
+export const escalateCase = async (caseId: string, reason: string, escalatedTo = 'District Crisis Authority') => {
+  const response = await apiClient.post(`/cases/${encodeURIComponent(caseId)}/escalate`, {
+    reason,
+    escalated_to: escalatedTo,
+  });
+  return response.data;
+};
+
+export const getCaseAnalytics = async (caseId: string): Promise<CaseAnalyticsResult> => {
+  const response = await apiClient.get(`/cases/${encodeURIComponent(caseId)}/analytics`);
+  return response.data;
 };

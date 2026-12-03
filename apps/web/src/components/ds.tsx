@@ -40,6 +40,7 @@ export function getRiskConfig(level: RiskLevel | string) {
       };
     case "stable":
     case "low":
+    default:
       return {
         label: "Stable",
         bg: "bg-safe-50",
@@ -392,11 +393,12 @@ interface SectionHeaderProps {
   title: string;
   subtitle?: string;
   action?: React.ReactNode;
+  className?: string;
 }
 
-export function SectionHeader({ title, subtitle, action }: SectionHeaderProps) {
+export function SectionHeader({ title, subtitle, action, className = "" }: SectionHeaderProps) {
   return (
-    <div className="flex items-center justify-between gap-4 mb-4">
+    <div className={`flex items-center justify-between gap-4 mb-4 ${className}`}>
       <div>
         <h2 className="text-base font-bold font-display" style={{ color: '#172033' }}>{title}</h2>
         {subtitle && <p className="text-xs mt-0.5" style={{ color: '#52627A' }}>{subtitle}</p>}

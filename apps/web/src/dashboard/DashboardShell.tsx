@@ -43,7 +43,7 @@ export default function DashboardShell() {
     ? <CasesPage onSelectCase={goToCase} />
     : page === "alerts"
     ? <AlertsPage onSelectCase={goToCase} />
-    : <OverviewPage onSelectCase={goToCase} onGoAlerts={goToAlerts} />;
+    : <OverviewPage onSelectCase={goToCase} onGoAlerts={goToAlerts} onViewAllCases={() => setPage("cases")} />;
 
   if (!isAuthenticated) {
     return <CounsellorLoginScreen onLogin={() => setIsAuthenticated(true)} />;

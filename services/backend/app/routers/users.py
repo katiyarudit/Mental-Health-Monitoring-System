@@ -418,3 +418,89 @@ async def get_risk_trajectory(
     
     # Return as dict using model_dump
     return result.model_dump()
+
+
+# ==================================================================
+# Victim Notifications — GET / POST read / POST read-all
+# ==================================================================
+@router.get("/{user_id}/notifications")
+async def get_user_notifications(
+    user_id: UUID,
+    unread_only: bool = False,
+    db: AsyncSession = Depends(get_db),
+):
+    """List notifications for a victim user, newest first."""
+    await _get_user_or_404(user_id, db)
+
+    from app.models.notification import Notification
+
+    query = select(Notification).where(Notification.user_id == user_id)
+    if unread_only:
+        query = query.where(Notification.is_read.is_(False))
+    query = query.order_by(Notification.created_at.desc())
+
+    result = await db.execute(query)
+    notifications = result.scalars().all()
+
+    return [
+        {
+            "id": str(n.id),
+            "user_id": str(n.user_id),
+            "type": n.type,
+            "title": n.title,
+            "message": n.message,
+            "is_read": bool(n.is_read),
+            "created_at": n.created_at.isoformat() if n.created_at else None,
+        }
+        for n in notifications
+    ]
+
+
+@router.post("/{user_id}/notifications/read-all")
+async def mark_all_notifications_read(
+    user_id: UUID,
+    db: AsyncSession = Depends(get_db),
+):
+    """Mark all unread notifications for a user as read."""
+    await _get_user_or_404(user_id, db)
+
+    from app.models.notification import Notification
+
+    result = await db.execute(
+        select(Notification).where(
+            Notification.user_id == user_id,
+            Notification.is_read.is_(False),
+        )
+    )
+    unread = result.scalars().all()
+    for n in unread:
+        n.is_read = True
+
+    await db.commit()
+    return {"status": "success", "marked_read": len(unread)}
+
+
+@router.post("/{user_id}/notifications/{notification_id}/read")
+async def mark_notification_read(
+    user_id: UUID,
+    notification_id: UUID,
+    db: AsyncSession = Depends(get_db),
+):
+    """Mark a single notification as read for a user."""
+    await _get_user_or_404(user_id, db)
+
+    from app.models.notification import Notification
+
+    result = await db.execute(
+        select(Notification).where(
+            Notification.id == notification_id,
+            Notification.user_id == user_id,
+        )
+    )
+    notif = result.scalars().first()
+    if not notif:
+        raise HTTPException(status_code=404, detail="Notification not found")
+
+    notif.is_read = True
+    await db.commit()
+    return {"status": "success", "id": str(notification_id), "is_read": True}

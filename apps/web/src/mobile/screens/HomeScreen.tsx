@@ -3,6 +3,7 @@ import { Card, RiskGauge, Button } from "../../components/ds";
 import { mobileUserTrend } from "../../data/sampleData";
 import { usersService } from "../../services/users";
 import { checkInsService } from "../../services/checkIns";
+import CalmingToolkitModal from "../components/CalmingToolkitModal";
 import {
   LineChart,
   Line,
@@ -23,6 +24,7 @@ export default function HomeScreen({ userId, onStartCheckIn, onStartVoice }: Hom
   const [latestCheckIn, setLatestCheckIn] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showToolkit, setShowToolkit] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -236,6 +238,26 @@ export default function HomeScreen({ userId, onStartCheckIn, onStartVoice }: Hom
           <p className="text-xs text-slate-400 mt-1">Lower score = better wellbeing</p>
         </Card>
       </div>
+
+      {/* Quick Grounding Toolkit */}
+      <div className="px-5">
+        <Card padding="md" className="bg-navy-50 border-navy-100">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="text-2xl">🌿</span>
+              <div>
+                <p className="text-sm font-bold text-navy-900 font-display">Need a calm moment?</p>
+                <p className="text-xs text-slate-600">Open Breathing &amp; Grounding Toolkit</p>
+              </div>
+            </div>
+            <Button variant="primary" size="sm" onClick={() => setShowToolkit(true)}>
+              Open
+            </Button>
+          </div>
+        </Card>
+      </div>
+
+      <CalmingToolkitModal open={showToolkit} onClose={() => setShowToolkit(false)} />
     </div>
   );
 }

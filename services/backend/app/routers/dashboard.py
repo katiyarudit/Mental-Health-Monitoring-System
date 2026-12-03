@@ -68,7 +68,7 @@ async def get_dashboard_summary(
                 critical_alerts += count
             elif severity == "high":
                 high_alerts += count
-            elif severity == "medium":
+            elif severity in ("medium", "moderate"):
                 medium_alerts += count
             elif severity == "low":
                 low_alerts += count
@@ -84,6 +84,7 @@ async def get_dashboard_summary(
         "critical_alerts": critical_alerts,
         "high_alerts": high_alerts,
         "medium_alerts": medium_alerts,
+        "moderate_alerts": medium_alerts,
         "low_alerts": low_alerts,
         "acknowledged_alerts": acknowledged_alerts,
         "resolved_alerts": resolved_alerts
