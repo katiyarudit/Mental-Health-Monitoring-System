@@ -118,11 +118,11 @@ export function Button({
   ...props
 }: ButtonProps) {
   const base =
-    "inline-flex items-center justify-center gap-2 font-semibold font-display rounded-xl cursor-pointer active:scale-[0.98] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100";
+    "inline-flex items-center justify-center gap-2 font-semibold rounded-2xl cursor-pointer active:scale-[0.98] transition-smooth focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100";
 
   const variants = {
     primary:
-      "bg-navy-700 hover:bg-navy-800 text-white focus-visible:ring-navy-500 shadow-sm shadow-navy-900/15",
+      "bg-navy-700 hover:bg-navy-800 text-white focus-visible:ring-navy-500 shadow-[0_1px_0_rgba(255,255,255,0.12)_inset,0_6px_16px_-6px_rgba(22,58,52,0.45)] hover:shadow-[0_1px_0_rgba(255,255,255,0.12)_inset,0_10px_22px_-8px_rgba(22,58,52,0.5)]",
     secondary:
       "bg-navy-50 hover:bg-navy-100 text-navy-900 focus-visible:ring-navy-300 border border-navy-100",
     ghost: "hover:bg-navy-50 text-navy-700 focus-visible:ring-navy-300",
@@ -135,7 +135,7 @@ export function Button({
   const sizes = {
     sm: "text-xs px-3 py-1.5",
     md: "text-sm px-4 py-2.5",
-    lg: "text-base px-5 py-3",
+    lg: "text-[15px] px-5 h-12",
     xl: "text-lg px-6 py-4",
   };
 
@@ -174,15 +174,15 @@ export function Card({
     none: "",
     sm: "p-3",
     md: "p-4",
-    lg: "p-6",
+    lg: "p-5 sm:p-6",
   };
 
   return (
     <div
       onClick={onClick}
-      className={`bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.05)] ${paddings[padding]} ${
+      className={`bg-white rounded-3xl border border-slate-200/70 shadow-soft ${paddings[padding]} ${
         hoverable
-          ? "cursor-pointer hover:shadow-md hover:border-navy-200 hover:-translate-y-0.5 transition-all duration-200"
+          ? "cursor-pointer hover:shadow-lift hover:border-navy-200 hover:-translate-y-0.5 transition-smooth"
           : ""
       } ${className}`}
     >
@@ -522,18 +522,27 @@ export function Modal({ open, onClose, title, children, maxWidth = "max-w-lg" }:
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="absolute inset-0 bg-navy-950/45 backdrop-blur-xs" />
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
+      <div className="absolute inset-0 bg-navy-950/40 backdrop-blur-[2px] animate-backdrop-in" />
       <div
-        className={`relative bg-white rounded-2xl border border-slate-200/80 shadow-2xl ${maxWidth} w-full max-h-[90vh] overflow-y-auto animate-fade-in`}
+        className={`relative bg-white rounded-t-[28px] sm:rounded-3xl border border-slate-200/70 shadow-lift ${maxWidth} w-full max-h-[92vh] sm:max-h-[88vh] overflow-y-auto overscroll-contain animate-sheet-up sm:animate-pop-in pb-safe`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 bg-white/95 backdrop-blur-xs border-b border-slate-100">
-          <h3 className="text-base font-bold font-display text-navy-950">{title}</h3>
+        <div className="sm:hidden flex justify-center pt-2.5">
+          <span className="w-10 h-1.5 rounded-full bg-slate-200" />
+        </div>
+        <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-3.5 bg-white/90 backdrop-blur-md border-b border-slate-100">
+          <h3 className="font-display text-lg font-semibold text-ink">{title}</h3>
           <button
             onClick={onClose}
             aria-label="Close modal"
-            className="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700 transition-smooth cursor-pointer"
+            className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-smooth cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -664,5 +673,5 @@ export function Chip({ children, active, onClick }: ChipProps) {
 // ─── Skeleton ────────────────────────────────────────────────────────────────
 
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <div className={`animate-pulse bg-slate-200/80 rounded-xl ${className}`} />;
+  return <div className={`skeleton-shimmer rounded-2xl ${className}`} />;
 }

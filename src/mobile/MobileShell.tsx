@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Home,
   ClipboardCheck,
@@ -63,6 +63,12 @@ export default function MobileShell({
   const [userName, setUserName] = useState<string>(initialUser?.name || "Priya Sharma");
   const [unreadCount, setUnreadCount] = useState<number>(1);
   const [user, setUser] = useState<CitizenAuthUser | null>(initialUser ?? null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Start every screen at the top, like a native app.
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [tab, overlay]);
 
   const updateUser = (next: CitizenAuthUser) => {
     setUser(next);
@@ -286,7 +292,7 @@ export default function MobileShell({
               <button
                 key={id}
                 onClick={() => selectTab(id)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold font-display transition-smooth relative cursor-pointer ${
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-smooth relative cursor-pointer ${
                   active
                     ? "bg-white/12 text-white ring-1 ring-white/15"
                     : "text-slate-300 hover:bg-white/8 hover:text-white"
@@ -303,7 +309,7 @@ export default function MobileShell({
 
           <button
             onClick={() => setOverlay("trends")}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold font-display transition-smooth relative cursor-pointer ${
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-smooth relative cursor-pointer ${
               overlay === "trends"
                 ? "bg-white/12 text-white ring-1 ring-white/15"
                 : "text-slate-300 hover:bg-white/8 hover:text-white"
@@ -318,7 +324,7 @@ export default function MobileShell({
 
           <button
             onClick={() => setOverlay("notifications")}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold font-display transition-smooth relative cursor-pointer ${
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-smooth relative cursor-pointer ${
               overlay === "notifications"
                 ? "bg-white/12 text-white ring-1 ring-white/15"
                 : "text-slate-300 hover:bg-white/8 hover:text-white"
@@ -356,59 +362,49 @@ export default function MobileShell({
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Mobile Top Status Bar (< md, hidden during focused check-in) */}
+        {/* Mobile top bar (< md, hidden during focused check-in) */}
         {!isFocusedCheckIn && (
-          <div className="md:hidden shrink-0">
-            <div className="bg-navy-950 px-4 py-3 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 bg-gradient-to-br from-navy-500 to-navy-700 rounded-lg flex items-center justify-center ring-1 ring-white/20">
-                  <ShieldCheck className="w-4 h-4 text-white" />
-                </div>
-                <div>
-                  <p className="text-white text-sm font-bold font-display leading-none">MindSafe</p>
-                  <p className="text-slate-300 text-[10px] uppercase tracking-wider mt-0.5">
-                    Confidential Care
+          <header className="md:hidden shrink-0 sticky top-0 z-20 bg-surface/85 backdrop-blur-xl border-b border-slate-200/60 pt-safe">
+            <div className="px-4 h-14 flex items-center justify-between">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="w-8 h-8 rounded-xl bg-navy-700 text-white flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-4 h-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-display text-[17px] font-semibold text-ink leading-none">MindSafe</p>
+                  <p className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-safe-700">
+                    <span className="w-1.5 h-1.5 rounded-full bg-safe-500" /> Private session
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                {onQuickExit && (
-                  <button
-                    onClick={onQuickExit}
-                    title="Quick Exit to neutral view"
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/10 hover:bg-critical-600 text-[10px] font-bold text-white uppercase tracking-wider transition-smooth cursor-pointer"
-                  >
-                    <LogOut className="w-3 h-3" />
-                    Quick Exit
-                  </button>
-                )}
+              <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => setOverlay("notifications")}
                   aria-label={`Notifications (${unreadCount} unread)`}
-                  className="relative w-8 h-8 flex items-center justify-center text-white bg-white/10 hover:bg-white/20 rounded-full transition-smooth cursor-pointer"
+                  className="relative w-10 h-10 flex items-center justify-center text-slate-600 hover:text-ink hover:bg-white rounded-full transition-smooth cursor-pointer"
                 >
-                  <Bell className="w-4 h-4" />
+                  <Bell className="w-[18px] h-[18px]" />
                   {unreadCount > 0 && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-0.5 right-0.5 w-2.5 h-2.5 bg-critical-500 rounded-full border-2 border-navy-950"
-                    />
+                    <span aria-hidden="true" className="absolute top-2 right-2 w-2 h-2 bg-critical-500 rounded-full ring-2 ring-surface" />
                   )}
                 </button>
+                {onQuickExit && (
+                  <button
+                    onClick={onQuickExit}
+                    title="Leave quickly to a neutral page"
+                    className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-ink text-white text-xs font-semibold hover:bg-critical-600 transition-smooth cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    Exit
+                  </button>
+                )}
               </div>
             </div>
-
-            <div className="bg-safe-50 border-b border-safe-200/70 px-4 py-1.5 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-safe-500 animate-pulse" />
-              <span className="text-[10px] font-bold text-safe-700 uppercase tracking-widest">
-                Private Encrypted Session
-              </span>
-            </div>
-          </div>
+          </header>
         )}
 
         {/* Desktop Subtle Top Strip (md+) */}
-        <div className="hidden md:flex bg-white border-b border-slate-200/80 px-6 py-2.5 items-center justify-between shrink-0">
+        <div className="hidden md:flex bg-surface/80 backdrop-blur border-b border-slate-200/60 px-8 h-12 items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-safe-500 animate-pulse" />
             <span className="text-xs font-semibold text-safe-700">
@@ -421,34 +417,37 @@ export default function MobileShell({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto bg-surface">{renderPage()}</div>
+        <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain bg-surface">
+          <div key={overlay ?? tab} className="animate-page-in min-h-full">
+            {renderPage()}
+          </div>
+        </div>
 
-        {/* Mobile Bottom Navigation (< md, hidden when overlay active) */}
+        {/* Mobile bottom navigation (< md, hidden when an overlay is open) */}
         {!overlay && (
           <nav
             aria-label="Citizen portal navigation"
-            className="md:hidden shrink-0 bg-white border-t border-slate-200/80 shadow-[0_-2px_10px_rgba(15,23,42,0.04)]"
+            className="md:hidden shrink-0 bg-white/90 backdrop-blur-xl border-t border-slate-200/60 pb-safe"
           >
-            <div className="flex">
+            <div className="flex px-2 pt-1.5 pb-1">
               {bottomTabs.map(({ id, label, Icon }) => {
                 const active = tab === id;
                 return (
                   <button
                     key={id}
                     onClick={() => selectTab(id)}
-                    className={`relative flex-1 min-h-[56px] flex flex-col items-center justify-center py-2 gap-1 transition-smooth cursor-pointer ${
-                      active ? "text-navy-700" : "text-slate-500 hover:text-slate-700"
-                    }`}
+                    aria-current={active ? "page" : undefined}
+                    className="flex-1 min-h-[54px] flex flex-col items-center justify-center gap-1 cursor-pointer group"
                   >
-                    {active && (
-                      <span className="w-8 h-0.5 bg-navy-700 rounded-full absolute top-0 left-1/2 -translate-x-1/2" />
-                    )}
-                    <Icon className={`w-5 h-5 ${active ? "stroke-[2.25]" : "stroke-[1.75]"}`} />
                     <span
-                      className={`text-[10px] font-bold uppercase tracking-tight sm:tracking-wider ${
-                        active ? "text-navy-800" : "text-slate-500"
+                      className={`h-8 w-14 rounded-full flex items-center justify-center transition-all duration-300 ${
+                        active ? "bg-navy-100 text-navy-800" : "text-slate-500 group-hover:text-slate-700"
                       }`}
+                      style={{ transitionTimingFunction: "var(--ease-out)" }}
                     >
+                      <Icon className="w-[20px] h-[20px]" strokeWidth={active ? 2.2 : 1.8} />
+                    </span>
+                    <span className={`text-[11px] font-semibold transition-colors ${active ? "text-navy-800" : "text-slate-500"}`}>
                       {label}
                     </span>
                   </button>
