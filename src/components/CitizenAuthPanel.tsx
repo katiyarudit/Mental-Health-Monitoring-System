@@ -115,6 +115,7 @@ export default function CitizenAuthPanel({ onAuthenticated }: { onAuthenticated:
   const [showPassword, setShowPassword] = useState(false);
   const [code, setCode] = useState("");
   const [devCode, setDevCode] = useState<string | undefined>();
+  const [devReason, setDevReason] = useState<string | undefined>();
   const [resendIn, setResendIn] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -136,10 +137,11 @@ export default function CitizenAuthPanel({ onAuthenticated }: { onAuthenticated:
     setCode("");
   };
 
-  const toVerify = (p: OtpPurpose, info: { email?: string; dev_code?: string; resend_in?: number; detail?: string }) => {
+  const toVerify = (p: OtpPurpose, info: { email?: string; dev_code?: string; dev_reason?: string; resend_in?: number; detail?: string }) => {
     setPurpose(p);
     if (info.email) setEmail(info.email);
     setDevCode(info.dev_code);
+    setDevReason(info.dev_reason);
     setResendIn(info.resend_in ?? 45);
     setNotice(info.detail ?? null);
     setError(null);
@@ -243,6 +245,7 @@ export default function CitizenAuthPanel({ onAuthenticated }: { onAuthenticated:
     run(async () => {
       const res = await usersService.requestOtp(email, purpose);
       setDevCode(res.dev_code);
+      setDevReason(res.dev_reason);
       setResendIn(res.resend_in ?? 45);
       setNotice("A new code is on its way.");
       setCode("");
@@ -334,11 +337,11 @@ export default function CitizenAuthPanel({ onAuthenticated }: { onAuthenticated:
 
         {devCode && (
           <div className="rounded-xl bg-risk-50 border border-risk-200 px-3.5 py-2.5 text-xs text-risk-700 leading-relaxed">
-            <strong>Development mode:</strong> no email service is set up, so your code is{" "}
+            <strong>Development mode:</strong> {devReason || "the email wasn't sent"}. Your code is{" "}
             <button type="button" className="font-mono-data font-bold underline cursor-pointer" onClick={() => setCode(devCode)}>
               {devCode}
             </button>
-            . Set <code>RESEND_API_KEY</code> to send real emails.
+            .
           </div>
         )}
         {notice && !error && <p className="text-xs text-safe-700 font-semibold text-center">{notice}</p>}

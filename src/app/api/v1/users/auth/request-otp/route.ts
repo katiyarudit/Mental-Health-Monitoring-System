@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
         { status: 429 }
       );
     }
-    return NextResponse.json({ ...generic, dev_code: otp.devCode, resend_in: otp.resendIn });
+    return NextResponse.json({ ...generic, dev_code: otp.devCode, dev_reason: otp.devReason, resend_in: otp.resendIn });
   } catch (err) {
     console.error('Request OTP error:', err);
     if ((err as Error)?.message?.startsWith('We could not send')) {

@@ -13,7 +13,7 @@ function hashCode(email: string, code: string) {
 }
 
 export type IssueResult =
-  | { ok: true; delivered: boolean; devCode?: string; resendIn: number }
+  | { ok: true; delivered: boolean; devCode?: string; devReason?: string; resendIn: number }
   | { ok: false; retryAfter: number };
 
 /** Creates a fresh 6-digit code (replacing any earlier one) and emails it. */
@@ -35,10 +35,12 @@ export async function issueOtp(email: string, purpose: OtpPurpose, name?: string
 
   const mail = otpEmail({ code, purpose, name, minutes: OTP_TTL_MINUTES });
   let delivered = false;
+  let sendError: string | undefined;
   try {
     ({ delivered } = await sendMail(email, mail.subject, mail.text, mail.html));
   } catch (err) {
-    console.error('[otp] email send failed:', (err as Error).message);
+    sendError = (err as Error).message;
+    console.error('[otp] email send failed:', sendError);
     if (process.env.NODE_ENV === 'production') {
       // Don't leave a code nobody received; let the caller show a retryable error.
       await EmailOtp.deleteMany({ email, purpose });
@@ -48,8 +50,16 @@ export async function issueOtp(email: string, purpose: OtpPurpose, name?: string
   }
 
   // Only expose the code to the browser in local development when no email provider is configured.
-  const devCode = !delivered && process.env.NODE_ENV !== 'production' ? code : undefined;
-  return { ok: true, delivered, devCode, resendIn: OTP_RESEND_SECONDS };
+  const isDev = process.env.NODE_ENV !== 'production';
+  const devCode = !delivered && isDev ? code : undefined;
+  const devReason = !delivered && isDev
+    ? sendError
+      ? /535|Invalid login|BadCredentials/i.test(sendError)
+        ? 'Gmail rejected the SMTP login (check SMTP_USER and the app password)'
+        : `Sending failed: ${sendError.split('\n')[0]}`
+      : 'No email service is set up (add SMTP_* or RESEND_API_KEY)'
+    : undefined;
+  return { ok: true, delivered, devCode, devReason, resendIn: OTP_RESEND_SECONDS };
 }
 
 export type VerifyResult = { ok: true } | { ok: false; reason: 'expired' | 'invalid' | 'locked'; attemptsLeft?: number };

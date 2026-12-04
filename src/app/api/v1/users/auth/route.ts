@@ -51,6 +51,7 @@ export async function POST(req: NextRequest) {
             verification_required: true,
             email,
             dev_code: otp.ok ? otp.devCode : undefined,
+          dev_reason: otp.ok ? otp.devReason : undefined,
             resend_in: otp.ok ? otp.resendIn : otp.retryAfter,
           },
           { status: 202 }
@@ -95,6 +96,7 @@ export async function POST(req: NextRequest) {
           verification_required: true,
           email,
           dev_code: otp.ok ? otp.devCode : undefined,
+          dev_reason: otp.ok ? otp.devReason : undefined,
           resend_in: otp.ok ? otp.resendIn : otp.retryAfter,
         },
         { status: 202 }
@@ -133,6 +135,7 @@ export async function POST(req: NextRequest) {
           email,
           detail: 'Please confirm your email first. We sent you a new code.',
           dev_code: otp.ok ? otp.devCode : undefined,
+          dev_reason: otp.ok ? otp.devReason : undefined,
           resend_in: otp.ok ? otp.resendIn : otp.retryAfter,
         },
         { status: 202 }

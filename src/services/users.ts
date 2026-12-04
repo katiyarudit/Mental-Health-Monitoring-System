@@ -48,6 +48,7 @@ export interface VerificationPending {
   email: string;
   detail?: string;
   dev_code?: string;
+  dev_reason?: string;
   resend_in?: number;
 }
 
@@ -99,7 +100,7 @@ export const usersService = {
     return res.data;
   },
 
-  async requestOtp(email: string, purpose: OtpPurpose): Promise<{ dev_code?: string; resend_in?: number }> {
+  async requestOtp(email: string, purpose: OtpPurpose): Promise<{ dev_code?: string; dev_reason?: string; resend_in?: number }> {
     const res = await apiClient.post('/users/auth/request-otp', { email, purpose });
     return res.data;
   },
