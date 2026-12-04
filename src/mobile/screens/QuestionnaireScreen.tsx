@@ -10,9 +10,10 @@ interface QuestionnaireScreenProps {
   userId: string;
   onComplete: () => void;
   onBack: () => void;
+  onOpenSupport?: () => void;
 }
 
-export default function QuestionnaireScreen({ userId, onComplete, onBack }: QuestionnaireScreenProps) {
+export default function QuestionnaireScreen({ userId, onComplete, onBack, onOpenSupport }: QuestionnaireScreenProps) {
   const [currentQ, setCurrentQ] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [stage, setStage] = useState<"questions" | "processing" | "done">("questions");
@@ -103,7 +104,7 @@ export default function QuestionnaireScreen({ userId, onComplete, onBack }: Ques
       factors = resultData.contributing_factors || [];
     }
     
-    return <CheckInResultScreen riskLevel={risk} factors={factors} onComplete={onComplete} />;
+    return <CheckInResultScreen riskLevel={risk} factors={factors} onComplete={onComplete} onOpenSupport={onOpenSupport} />;
   }
 
   return (

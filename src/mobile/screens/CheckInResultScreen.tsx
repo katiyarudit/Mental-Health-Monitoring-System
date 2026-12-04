@@ -1,15 +1,18 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Card } from "../../components/ds";
+import CalmingToolkitModal from "../components/CalmingToolkitModal";
 
 interface Props {
   riskLevel: "low" | "medium" | "high";
   factors?: string[];
   onComplete: () => void;
+  onOpenSupport?: () => void;
 }
 
-export default function CheckInResultScreen({ riskLevel, factors = [], onComplete }: Props) {
+export default function CheckInResultScreen({ riskLevel, factors = [], onComplete, onOpenSupport }: Props) {
+  const [showToolkit, setShowToolkit] = useState(false);
   // Mapping risk levels to supportive content
   const content = {
     low: {
@@ -81,7 +84,7 @@ export default function CheckInResultScreen({ riskLevel, factors = [], onComplet
 
         {/* High Risk Override Area */}
         {current.showEmergency && (
-          <button className="w-full text-left active:scale-98 transition-transform">
+          <a href="tel:112" className="block w-full text-left active:scale-98 transition-transform">
             <Card padding="md" className="bg-critical-600 border-0 text-white shadow-lg shadow-critical-500/30">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center text-2xl shrink-0">
@@ -89,11 +92,11 @@ export default function CheckInResultScreen({ riskLevel, factors = [], onComplet
                 </div>
                 <div>
                   <p className="text-base font-bold font-display">24/7 Emergency Support</p>
-                  <p className="text-xs text-critical-100">Tap to call helpline immediately</p>
+                  <p className="text-xs text-critical-100">Tap to call helpline (112) immediately</p>
                 </div>
               </div>
             </Card>
-          </button>
+          </a>
         )}
 
         {/* What influenced this result? */}
@@ -114,7 +117,11 @@ export default function CheckInResultScreen({ riskLevel, factors = [], onComplet
         {/* Recommended Support */}
         <div className="pt-2">
           <p className="text-sm font-bold text-navy-900 mb-3 px-1">Recommended support</p>
-          <button className="w-full text-left active:scale-98 transition-transform mb-3">
+          <button
+            type="button"
+            onClick={() => (onOpenSupport ? onOpenSupport() : onComplete())}
+            className="w-full text-left active:scale-98 transition-transform mb-3"
+          >
             <Card padding="md" className="bg-navy-50 border-navy-100 hover:bg-navy-100 transition-colors">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-navy-700 rounded-xl flex items-center justify-center text-white font-bold shrink-0">
@@ -128,8 +135,12 @@ export default function CheckInResultScreen({ riskLevel, factors = [], onComplet
               </div>
             </Card>
           </button>
-          
-          <button className="w-full text-left active:scale-98 transition-transform">
+
+          <button
+            type="button"
+            onClick={() => setShowToolkit(true)}
+            className="w-full text-left active:scale-98 transition-transform"
+          >
             <Card padding="md" className="bg-white border-slate-200 hover:bg-slate-50 transition-colors">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center text-xl shrink-0">
@@ -137,7 +148,7 @@ export default function CheckInResultScreen({ riskLevel, factors = [], onComplet
                 </div>
                 <div className="flex-1">
                   <p className="text-base font-bold font-display text-navy-900">Relaxation Exercises</p>
-                  <p className="text-xs text-slate-600">Simple breathing guides</p>
+                  <p className="text-xs text-slate-600">Simple breathing &amp; grounding guides</p>
                 </div>
                 <span className="text-slate-400">→</span>
               </div>
@@ -157,6 +168,8 @@ export default function CheckInResultScreen({ riskLevel, factors = [], onComplet
           Complete another check-in later
         </p>
       </div>
+
+      <CalmingToolkitModal open={showToolkit} onClose={() => setShowToolkit(false)} />
     </div>
   );
 }

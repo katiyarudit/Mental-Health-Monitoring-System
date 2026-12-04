@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Card, RiskBadge, ProgressBar, SectionHeader } from "../../components/ds";
 import { mobileUserTrend } from "../../data/sampleData";
 import { checkInsService } from "../../services/checkIns";
@@ -17,9 +17,18 @@ import {
 
 interface TrendsScreenProps {
   userId: string;
+  onBack?: () => void;
 }
 
-export default function TrendsScreen({ userId }: TrendsScreenProps) {
+const DOMAIN_DISPLAY = [
+  { key: "mood", label: "Mood & Emotions", emoji: "😊", fallback: 72 },
+  { key: "sleep", label: "Sleep Quality", emoji: "😴", fallback: 45 },
+  { key: "safety", label: "Sense of Safety", emoji: "🛡️", fallback: 80 },
+  { key: "social_support", label: "Social Support", emoji: "🤝", fallback: 55 },
+  { key: "legal_anxiety", label: "Legal Calmness", emoji: "⚖️", fallback: 60 },
+];
+
+export default function TrendsScreen({ userId, onBack }: TrendsScreenProps) {
   const [period, setPeriod] = useState<"7d" | "30d">("30d");
   const [history, setHistory] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -30,7 +39,7 @@ export default function TrendsScreen({ userId }: TrendsScreenProps) {
       try {
         setLoading(true);
         const data = await checkInsService.getCheckInHistory(userId);
-        setHistory(data);
+        setHistory(Array.isArray(data) ? data : []);
       } catch (err) {
         console.error(err);
         setError("Failed to load past check-ins.");
@@ -41,33 +50,72 @@ export default function TrendsScreen({ userId }: TrendsScreenProps) {
     fetchHistory();
   }, [userId]);
 
-  const data = period === "7d" ? mobileUserTrend.slice(-7) : mobileUserTrend;
+  const hasLiveChart = history.length >= 2;
+
+  const data = useMemo(() => {
+    if (hasLiveChart) {
+      const chronological = [...history].reverse().map((s) => ({
+        label: new Date(s.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short" }),
+        score: s.risk_score ?? (typeof s.wellbeing_score === "number" ? 100 - s.wellbeing_score : 50),
+      }));
+      return period === "7d" ? chronological.slice(-7) : chronological;
+    }
+    return period === "7d" ? mobileUserTrend.slice(-7) : mobileUserTrend;
+  }, [hasLiveChart, history, period]);
 
   const latest = data[data.length - 1]?.score ?? 0;
   const earliest = data[0]?.score ?? 0;
   const change = earliest - latest;
 
+  const domainAreas = useMemo(() => {
+    const latestSession = history[0];
+    const map = new Map<string, number>();
+    if (latestSession?.domain_scores) {
+      for (const ds of latestSession.domain_scores) {
+        // Convert 0-10 distress to 0-100 wellbeing percentage
+        map.set(ds.domain, Math.max(0, Math.min(100, Math.round((10 - ds.score) * 10))));
+      }
+    }
+    return DOMAIN_DISPLAY.map((d) => ({
+      ...d,
+      score: map.has(d.key) ? (map.get(d.key) as number) : d.fallback,
+    }));
+  }, [history]);
+
   return (
     <div className="flex flex-col gap-4 pb-6">
       {/* Header */}
-      <div className="px-5 pt-5">
-        <h1 className="text-2xl font-bold font-display text-navy-900">My Progress</h1>
-        <p className="text-sm text-slate-500 mt-1">Track your wellbeing over time</p>
+      <div className="px-5 pt-5 flex items-center gap-3">
+        {onBack && (
+          <button
+            onClick={onBack}
+            className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200 transition-smooth shrink-0"
+            aria-label="Back"
+          >
+            ←
+          </button>
+        )}
+        <div>
+          <h1 className="text-2xl font-bold font-display text-navy-900">My Progress</h1>
+          <p className="text-sm text-slate-500 mt-0.5">Track your wellbeing over time</p>
+        </div>
       </div>
 
       {/* Summary cards */}
       <div className="px-5 grid grid-cols-3 gap-3">
         <Card padding="sm" className="text-center bg-navy-50 border-0">
           <p className="text-xl font-bold font-display text-navy-900">{latest}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Today</p>
+          <p className="text-xs text-slate-500 mt-0.5">Latest Risk</p>
         </Card>
         <Card padding="sm" className="text-center bg-safe-50 border-0">
-          <p className="text-xl font-bold font-display text-safe-700">+{change}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Improved</p>
+          <p className="text-xl font-bold font-display text-safe-700">
+            {change >= 0 ? `-${change}` : `+${Math.abs(change)}`}
+          </p>
+          <p className="text-xs text-slate-500 mt-0.5">{change >= 0 ? "Risk Reduced" : "Risk Change"}</p>
         </Card>
         <Card padding="sm" className="text-center bg-slate-50 border-0">
-          <p className="text-xl font-bold font-display text-slate-700">34</p>
-          <p className="text-xs text-slate-500 mt-0.5">Sessions</p>
+          <p className="text-xl font-bold font-display text-slate-700">{history.length}</p>
+          <p className="text-xs text-slate-500 mt-0.5">Check-ins</p>
         </Card>
       </div>
 
@@ -75,7 +123,10 @@ export default function TrendsScreen({ userId }: TrendsScreenProps) {
       <div className="px-5">
         <Card padding="md">
           <div className="flex items-center justify-between mb-3">
-            <SectionHeader title="Wellbeing Score Trend (Mock Data)" />
+            <SectionHeader
+              title={hasLiveChart ? "Your Risk Score Trend" : "Wellbeing Score Trend (Sample)"}
+              className="mb-0"
+            />
             <div className="flex gap-1">
               {(["7d", "30d"] as const).map((p) => (
                 <button
@@ -118,24 +169,20 @@ export default function TrendsScreen({ userId }: TrendsScreenProps) {
       {/* Domain breakdown */}
       <div className="px-5">
         <Card padding="md">
-          <p className="text-sm font-bold font-display text-navy-900 mb-4">This Week's Areas</p>
+          <p className="text-sm font-bold font-display text-navy-900 mb-4">
+            {history.length > 0 ? "Latest Wellbeing Areas" : "This Week's Areas"}
+          </p>
           <div className="space-y-4">
-            {[
-              { label: "Mood & Emotions", score: 72, emoji: "😊" },
-              { label: "Sleep Quality", score: 45, emoji: "😴" },
-              { label: "Physical Wellbeing", score: 60, emoji: "💪" },
-              { label: "Sense of Safety", score: 80, emoji: "🛡️" },
-              { label: "Social Support", score: 55, emoji: "🤝" },
-            ].map(({ label, score, emoji }) => (
+            {domainAreas.map(({ label, score, emoji }) => (
               <div key={label}>
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center gap-2">
                     <span className="text-base">{emoji}</span>
                     <span className="text-sm text-slate-700 font-medium">{label}</span>
                   </div>
-                  <span className="text-sm font-bold font-display text-navy-900">{score}</span>
+                  <span className="text-sm font-bold font-display text-navy-900">{score}%</span>
                 </div>
-                <ProgressBar value={score} size="sm" />
+                <ProgressBar value={score} size="sm" color="#16A34A" />
               </div>
             ))}
           </div>
@@ -145,7 +192,7 @@ export default function TrendsScreen({ userId }: TrendsScreenProps) {
       {/* Past check-ins */}
       <div className="px-5">
         <SectionHeader title="Past Check-ins" subtitle="Your recent sessions" />
-        
+
         {loading ? (
           <div className="py-8 text-center text-slate-500 text-sm">Loading history...</div>
         ) : error ? (
@@ -154,36 +201,49 @@ export default function TrendsScreen({ userId }: TrendsScreenProps) {
           <div className="py-8 text-center text-slate-500 text-sm">No check-ins yet.</div>
         ) : (
           <div className="space-y-3">
-            {history.map((session) => (
-              <Card key={session.id} padding="md" hoverable>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl ${
-                      session.mode === "voice" ? "bg-navy-50" : "bg-slate-50"
-                    }`}>
-                      {session.mode === "voice" ? "🎙️" : "📝"}
+            {history.map((session) => {
+              const displayScore =
+                session.risk_score ??
+                (typeof session.wellbeing_score === "number" ? 100 - session.wellbeing_score : 0);
+              return (
+                <Card key={session.id} padding="md" hoverable>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl ${
+                          session.mode === "voice" ? "bg-navy-50" : "bg-slate-50"
+                        }`}
+                      >
+                        {session.mode === "voice" ? "🎙️" : "📝"}
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold text-navy-900 font-display">
+                          {new Date(session.created_at).toLocaleDateString("en-IN", {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </p>
+                        <p className="text-xs text-slate-500 capitalize">{session.mode} check-in</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-sm font-semibold text-navy-900 font-display">
-                        {new Date(session.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: '2-digit', minute: '2-digit' })}
-                      </p>
-                      <p className="text-xs text-slate-500 capitalize">{session.mode} check-in</p>
+                    <div className="text-right shrink-0">
+                      <p className="text-lg font-bold font-display text-navy-900">{displayScore}</p>
+                      <RiskBadge level={session.risk_level || "stable"} size="sm" showDot={false} />
                     </div>
                   </div>
-                  <div className="text-right shrink-0">
-                    <p className="text-lg font-bold font-display text-navy-900">{session.risk_score ?? 0}</p>
-                    <RiskBadge level={session.risk_level === 'critical' ? 'high' : session.risk_level === 'moderate' ? 'medium' : session.risk_level || 'low'} size="sm" showDot={false} />
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {session.domain_scores?.map((d: any, i: number) => (
+                      <span key={i} className="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">
+                        {d.domain.replace("_", " ")} ({d.score}/10)
+                      </span>
+                    ))}
                   </div>
-                </div>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {session.domain_scores?.map((d: any, i: number) => (
-                    <span key={i} className="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">
-                      {d.domain} ({d.score}/10)
-                    </span>
-                  ))}
-                </div>
-              </Card>
-            ))}
+                </Card>
+              );
+            })}
           </div>
         )}
       </div>

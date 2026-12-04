@@ -24,7 +24,11 @@ const tabs = [
   { id: "profile" as Tab, label: "Profile", emoji: "👤" },
 ];
 
-export default function MobileShell() {
+interface MobileShellProps {
+  onQuickExit?: () => void;
+}
+
+export default function MobileShell({ onQuickExit }: MobileShellProps = {}) {
   const [onboardingStep, setOnboardingStep] = useState(0);
   const [tab, setTab] = useState<Tab>("home");
   const [overlay, setOverlay] = useState<OverlayScreen>(null);
@@ -57,7 +61,16 @@ export default function MobileShell() {
                 <p className="text-navy-400 text-[10px] uppercase tracking-wider mt-0.5">Victim App</p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              {onQuickExit && (
+                <button
+                  onClick={onQuickExit}
+                  title="Quick Exit to neutral view"
+                  className="px-2.5 py-1 rounded-full bg-navy-800 hover:bg-critical-600 text-[10px] font-bold text-white uppercase tracking-wider transition-smooth"
+                >
+                  Quick Exit
+                </button>
+              )}
               <button onClick={() => setOverlay("notifications")} className="relative w-8 h-8 flex items-center justify-center text-white bg-navy-800 rounded-full">
                 <span className="text-sm">🔔</span>
                 {unreadCount > 0 && (
@@ -77,11 +90,27 @@ export default function MobileShell() {
       {/* Scrollable content */}
       <div className="flex-1 overflow-y-auto bg-surface" style={{ minHeight: 0 }}>
         {overlay === "voice" ? (
-          <VoiceCheckIn userId={userId} onComplete={closeOverlay} onBack={closeOverlay} />
+          <VoiceCheckIn
+            userId={userId}
+            onComplete={closeOverlay}
+            onBack={closeOverlay}
+            onOpenSupport={() => {
+              closeOverlay();
+              setTab("support");
+            }}
+          />
         ) : overlay === "questionnaire" ? (
-          <QuestionnaireScreen userId={userId} onComplete={closeOverlay} onBack={closeOverlay} />
+          <QuestionnaireScreen
+            userId={userId}
+            onComplete={closeOverlay}
+            onBack={closeOverlay}
+            onOpenSupport={() => {
+              closeOverlay();
+              setTab("support");
+            }}
+          />
         ) : overlay === "trends" ? (
-          <TrendsScreen userId={userId} />
+          <TrendsScreen userId={userId} onBack={closeOverlay} />
         ) : overlay === "notifications" ? (
           <NotificationsScreen userId={userId} onBack={closeOverlay} onUnreadChange={setUnreadCount} />
         ) : tab === "home" ? (
@@ -89,6 +118,7 @@ export default function MobileShell() {
             userId={userId}
             onStartCheckIn={() => setOverlay("questionnaire")}
             onStartVoice={() => setOverlay("voice")}
+            onOpenSupport={() => setTab("support")}
           />
         ) : tab === "checkin" ? (
           <CheckInMenuScreen
@@ -98,9 +128,11 @@ export default function MobileShell() {
         ) : tab === "support" ? (
           <SupportScreen />
         ) : (
-          <ProfileScreen 
-            onOpenTrends={() => setOverlay("trends")} 
-            onLogout={() => setOnboardingStep(0)} 
+          <ProfileScreen
+            userId={userId}
+            onOpenTrends={() => setOverlay("trends")}
+            onOpenNotifications={() => setOverlay("notifications")}
+            onLogout={() => setOnboardingStep(0)}
           />
         )}
       </div>

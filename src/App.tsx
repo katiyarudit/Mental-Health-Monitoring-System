@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import MobileShell from "./mobile/MobileShell";
 import DashboardShell from "./dashboard/DashboardShell";
 
@@ -8,6 +8,18 @@ type Interface = "landing" | "mobile" | "dashboard";
 
 export default function App() {
   const [view, setView] = useState<Interface>("landing");
+  const [apiHealthy, setApiHealthy] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/health")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.status === "healthy") setApiHealthy(true);
+      })
+      .catch(() => {
+        // Keep silent if offline
+      });
+  }, []);
 
   if (view === "mobile") {
     return (
@@ -37,7 +49,7 @@ export default function App() {
             {/* Notch */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-28 h-7 bg-navy-950 rounded-b-2xl z-10" />
             <div className="flex-1 overflow-hidden pt-7">
-              <MobileShell />
+              <MobileShell onQuickExit={() => setView("landing")} />
             </div>
           </div>
         </div>
@@ -69,7 +81,7 @@ export default function App() {
   return (
     <div className="min-h-full bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 flex flex-col">
       {/* Header */}
-      <header className="px-8 py-6 flex items-center justify-between border-b border-white/10">
+      <header className="px-8 py-6 flex items-center justify-between border-b border-white/10 flex-wrap gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-navy-600 rounded-xl flex items-center justify-center">
             <span className="text-white font-bold text-lg font-display">M</span>
@@ -79,6 +91,12 @@ export default function App() {
             <p className="text-slate-300 text-xs mt-0.5">AI Mental Health Monitoring System</p>
           </div>
         </div>
+        {apiHealthy && (
+          <span className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full bg-safe-500/15 border border-safe-500/30 text-safe-400">
+            <span className="w-2 h-2 rounded-full bg-safe-500 animate-pulse" />
+            Next.js + MongoDB Atlas Active
+          </span>
+        )}
       </header>
 
       {/* Hero */}

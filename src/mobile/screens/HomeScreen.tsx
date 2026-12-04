@@ -19,9 +19,10 @@ interface HomeScreenProps {
   userId: string;
   onStartCheckIn: () => void;
   onStartVoice: () => void;
+  onOpenSupport?: () => void;
 }
 
-export default function HomeScreen({ userId, onStartCheckIn, onStartVoice }: HomeScreenProps) {
+export default function HomeScreen({ userId, onStartCheckIn, onStartVoice, onOpenSupport }: HomeScreenProps) {
   const [user, setUser] = useState<any>(null);
   const [latestCheckIn, setLatestCheckIn] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -172,7 +173,11 @@ export default function HomeScreen({ userId, onStartCheckIn, onStartVoice }: Hom
           <p className="text-xs text-slate-500 mt-2 leading-relaxed">
             Feeling anxious about the hearing is normal. Speak to your counsellor anytime.
           </p>
-          <button className="text-xs text-navy-700 font-semibold mt-2 hover:underline">
+          <button
+            type="button"
+            onClick={() => onOpenSupport?.()}
+            className="text-xs text-navy-700 font-semibold mt-2 hover:underline"
+          >
             Contact Dr. Meera Iyer →
           </button>
         </Card>

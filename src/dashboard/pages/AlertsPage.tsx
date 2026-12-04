@@ -7,9 +7,10 @@ import { acknowledgeAlert, getAlerts, resolveAlert } from "../../services/counse
 
 interface AlertsPageProps {
   onSelectCase: (id: string) => void;
+  onAlertsChanged?: () => void;
 }
 
-export default function AlertsPage({ onSelectCase }: AlertsPageProps) {
+export default function AlertsPage({ onSelectCase, onAlertsChanged }: AlertsPageProps) {
   const [alertList, setAlertList] = useState(initialAlerts);
   const [searchQuery, setSearchQuery] = useState("");
   const [filterSeverity, setFilterSeverity] = useState<"all" | "critical" | "high" | "moderate" | "low">("all");
@@ -51,6 +52,7 @@ export default function AlertsPage({ onSelectCase }: AlertsPageProps) {
     if (selectedAlert?.id === id) setSelectedAlert(null);
     try {
       await resolveAlert(id);
+      onAlertsChanged?.();
     } catch {
       // Optimistic fallback when offline
     }
@@ -60,6 +62,7 @@ export default function AlertsPage({ onSelectCase }: AlertsPageProps) {
     setAlertList((prev) => prev.map((a) => (a.id === id ? { ...a, isRead: true } : a)));
     try {
       await acknowledgeAlert(id);
+      onAlertsChanged?.();
     } catch {
       // Optimistic fallback when offline
     }
@@ -69,6 +72,7 @@ export default function AlertsPage({ onSelectCase }: AlertsPageProps) {
     const unreadIds = alertList.filter((a) => !a.isRead && !a.isResolved).map((a) => a.id);
     setAlertList((prev) => prev.map((a) => ({ ...a, isRead: true })));
     await Promise.allSettled(unreadIds.map((id) => acknowledgeAlert(id)));
+    onAlertsChanged?.();
   };
 
   const filtered = alertList

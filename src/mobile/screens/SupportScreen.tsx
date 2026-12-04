@@ -3,11 +3,24 @@
 import React, { useState } from "react";
 import { Card, Button, Modal, SectionHeader } from "../../components/ds";
 import CalmingToolkitModal from "../components/CalmingToolkitModal";
+import SafetyPlanModal from "../components/SafetyPlanModal";
+
+interface SupportArticle {
+  emoji: string;
+  title: string;
+  time: string;
+  summary: string;
+  steps: string[];
+  hasBreathingCta?: boolean;
+}
 
 export default function SupportScreen() {
   const [showEmergency, setShowEmergency] = useState(false);
   const [showContact, setShowContact] = useState(false);
   const [showToolkit, setShowToolkit] = useState(false);
+  const [showSafetyPlan, setShowSafetyPlan] = useState(false);
+  const [showCaseSummary, setShowCaseSummary] = useState(false);
+  const [activeArticle, setActiveArticle] = useState<SupportArticle | null>(null);
   const [toolkitTab, setToolkitTab] = useState<"breathing" | "grounding">("breathing");
   const [contactAction, setContactAction] = useState<"menu" | "message" | "book">("menu");
   const [messageText, setMessageText] = useState("");
@@ -45,12 +58,63 @@ export default function SupportScreen() {
     },
   ];
 
-  const articles = [
-    { emoji: "🧘", title: "Simple Breathing Exercises", time: "3 min read" },
-    { emoji: "😴", title: "Improving Sleep During Stressful Times", time: "5 min read" },
-    { emoji: "🤝", title: "Talking to Someone You Trust", time: "4 min read" },
-    { emoji: "⚖️", title: "Understanding Your Legal Rights", time: "6 min read" },
-    { emoji: "💪", title: "Building Resilience Day by Day", time: "4 min read" },
+  const articles: SupportArticle[] = [
+    {
+      emoji: "🧘",
+      title: "Simple Breathing Exercises",
+      time: "3 min read",
+      summary: "Slowing your exhale activates your body's natural calming response during acute stress or panic.",
+      steps: [
+        "Sit comfortably with both feet resting flat on the floor.",
+        "Inhale gently through your nose for 4 seconds.",
+        "Hold softly for 4 seconds, then exhale slowly for 6 seconds.",
+      ],
+      hasBreathingCta: true,
+    },
+    {
+      emoji: "😴",
+      title: "Improving Sleep During Stressful Times",
+      time: "5 min read",
+      summary: "Court dates and uncertainty often disrupt sleep. Small evening routines can help your nervous system wind down.",
+      steps: [
+        "Keep a consistent wind-down cue 30 minutes before bed (warm water, dim light).",
+        "Write down tomorrow's worry on paper so you don't carry it into sleep.",
+        "Try 5-4-3-2-1 sensory grounding if you wake up feeling anxious.",
+      ],
+    },
+    {
+      emoji: "🤝",
+      title: "Talking to Someone You Trust",
+      time: "4 min read",
+      summary: "You do not have to share every legal detail to ask someone for support and companionship.",
+      steps: [
+        "Choose one person from your Personal Safety Plan who makes you feel heard.",
+        "Start small: 'Today feels heavy — could we talk for 10 minutes?'",
+        "Reach out to your assigned counsellor anytime via the Support tab.",
+      ],
+    },
+    {
+      emoji: "⚖️",
+      title: "Understanding Your Legal Rights",
+      time: "6 min read",
+      summary: "Knowing what to expect before a hearing reduces fear of the unknown and helps you feel prepared.",
+      steps: [
+        "You are entitled to free legal aid through NALSA (15100) and state legal services.",
+        "Ask your counsellor or legal advocate for a pre-hearing walkthrough 48 hours beforehand.",
+        "Keep copies of protection orders and hearing notices in a safe place.",
+      ],
+    },
+    {
+      emoji: "💪",
+      title: "Building Resilience Day by Day",
+      time: "4 min read",
+      summary: "Recovery is not linear. Small daily check-ins help notice patterns early and celebrate steady steps.",
+      steps: [
+        "Acknowledge one small thing you handled today, however modest.",
+        "Notice early warning signs (sleep loss, tension) without judging yourself.",
+        "Use MindSafe's calming toolkit whenever court stress builds up.",
+      ],
+    },
   ];
 
   return (
@@ -113,6 +177,24 @@ export default function SupportScreen() {
             >
               ✋ 5-4-3-2-1 Grounding
             </Button>
+          </div>
+        </Card>
+      </div>
+
+      {/* Personal Safety Plan */}
+      <div className="px-5">
+        <Card padding="md" className="bg-white border-slate-200" hoverable onClick={() => setShowSafetyPlan(true)}>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 bg-navy-50 rounded-xl flex items-center justify-center text-2xl shrink-0">
+                🛡️
+              </div>
+              <div>
+                <p className="text-sm font-bold font-display text-navy-900">Personal Safety Plan</p>
+                <p className="text-xs text-slate-500">Trusted contact, safe place &amp; quick call shortcut</p>
+              </div>
+            </div>
+            <span className="text-xs font-bold text-navy-700 bg-navy-50 px-3 py-1.5 rounded-xl">Open →</span>
           </div>
         </Card>
       </div>
@@ -196,7 +278,7 @@ export default function SupportScreen() {
         <SectionHeader title="Self-care Resources" subtitle="Articles and exercises to help you" />
         <div className="space-y-2">
           {articles.map((a) => (
-            <Card key={a.title} padding="md" hoverable className="hover:bg-slate-50">
+            <Card key={a.title} padding="md" hoverable onClick={() => setActiveArticle(a)} className="hover:bg-slate-50">
               <div className="flex items-center gap-3">
                 <span className="text-xl">{a.emoji}</span>
                 <div className="flex-1">
@@ -217,7 +299,7 @@ export default function SupportScreen() {
           <div className="space-y-2">
             <div className="flex justify-between">
               <span className="text-xs text-slate-500">Case Number</span>
-              <span className="text-xs font-mono-data font-semibold text-navy-700">DV/MH/2024/0847</span>
+              <span className="text-xs font-mono-data font-semibold text-navy-700">MH-2026-0041</span>
             </div>
             <div className="flex justify-between">
               <span className="text-xs text-slate-500">Court</span>
@@ -228,7 +310,11 @@ export default function SupportScreen() {
               <span className="text-xs font-semibold text-risk-700">Sep 18, 2026</span>
             </div>
           </div>
-          <button className="text-xs text-navy-700 font-semibold mt-3 hover:underline">
+          <button
+            type="button"
+            onClick={() => setShowCaseSummary(true)}
+            className="text-xs text-navy-700 font-semibold mt-3 hover:underline"
+          >
             View full case details →
           </button>
         </Card>
@@ -424,6 +510,93 @@ export default function SupportScreen() {
         onClose={() => setShowToolkit(false)}
         initialTab={toolkitTab}
       />
+
+      <SafetyPlanModal
+        open={showSafetyPlan}
+        onClose={() => setShowSafetyPlan(false)}
+      />
+
+      {/* Article Reader Modal */}
+      <Modal
+        open={!!activeArticle}
+        onClose={() => setActiveArticle(null)}
+        title={activeArticle ? `${activeArticle.emoji} ${activeArticle.title}` : "Self-care Guide"}
+        maxWidth="max-w-md"
+      >
+        {activeArticle && (
+          <div className="space-y-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              {activeArticle.time}
+            </p>
+            <p className="text-sm text-slate-700 leading-relaxed">{activeArticle.summary}</p>
+            <div className="space-y-2">
+              {activeArticle.steps.map((step, i) => (
+                <div key={i} className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <span className="w-5 h-5 rounded-full bg-navy-700 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    {i + 1}
+                  </span>
+                  <p className="text-xs text-slate-700 leading-relaxed">{step}</p>
+                </div>
+              ))}
+            </div>
+            {activeArticle.hasBreathingCta && (
+              <Button
+                variant="primary"
+                fullWidth
+                onClick={() => {
+                  setActiveArticle(null);
+                  setToolkitTab("breathing");
+                  setShowToolkit(true);
+                }}
+              >
+                🌬️ Launch Guided Breathing Timer
+              </Button>
+            )}
+            <Button variant="outline" fullWidth onClick={() => setActiveArticle(null)}>
+              Close
+            </Button>
+          </div>
+        )}
+      </Modal>
+
+      {/* Case Summary Modal */}
+      <Modal
+        open={showCaseSummary}
+        onClose={() => setShowCaseSummary(false)}
+        title="⚖️ Your Case Details"
+        maxWidth="max-w-md"
+      >
+        <div className="space-y-3">
+          <Card padding="md" className="bg-slate-50 border-slate-200 space-y-2">
+            <div className="flex justify-between text-xs">
+              <span className="text-slate-500">Case Number</span>
+              <span className="font-mono-data font-bold text-navy-900">MH-2026-0041</span>
+            </div>
+            <div className="flex justify-between text-xs">
+              <span className="text-slate-500">Case Category</span>
+              <span className="font-semibold text-navy-900">Domestic Violence Support</span>
+            </div>
+            <div className="flex justify-between text-xs">
+              <span className="text-slate-500">Court</span>
+              <span className="font-semibold text-navy-900">Family Court, Mumbai</span>
+            </div>
+            <div className="flex justify-between text-xs">
+              <span className="text-slate-500">Next Hearing</span>
+              <span className="font-bold text-risk-700">Sep 18, 2026</span>
+            </div>
+            <div className="flex justify-between text-xs">
+              <span className="text-slate-500">Assigned Counsellor</span>
+              <span className="font-semibold text-navy-900">Dr. Meera Iyer</span>
+            </div>
+          </Card>
+          <p className="text-xs text-slate-500 leading-relaxed">
+            Pre-hearing check-ins and counsellor outreach are automatically coordinated before upcoming court dates.
+          </p>
+          <Button variant="primary" fullWidth onClick={() => setShowCaseSummary(false)}>
+            Close
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 }

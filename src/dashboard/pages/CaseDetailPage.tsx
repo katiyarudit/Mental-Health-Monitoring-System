@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import {
+  getCaseById,
+  getCaseAnalytics,
   getCaseExplanation,
   getCaseNotes,
   addCaseNote,
@@ -9,6 +11,7 @@ import {
   addCaseHearing,
   updateCaseStatus,
   escalateCase,
+  type CaseAnalyticsResult,
   type ExplainabilityResult,
   type CaseNoteItem,
 } from "../../services/counsellor";
@@ -122,7 +125,13 @@ const INITIAL_COMPLETED_INTERVENTIONS: InterventionItem[] = [
 ];
 
 export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) {
-  const c = cases.find((x) => x.id === caseId || x.caseNumber === caseId) ?? cases[0];
+  const fallbackCase = cases.find((x) => x.id === caseId || x.caseNumber === caseId) ?? {
+    ...cases[0],
+    id: caseId,
+    caseNumber: caseId,
+  };
+  const [c, setC] = useState<Case>(fallbackCase);
+  const [analytics, setAnalytics] = useState<CaseAnalyticsResult | null>(null);
   const benSuffix = c.caseNumber.split("/").pop() || c.id.split("-").pop() || c.id;
 
   const [showAI, setShowAI] = useState(false);
@@ -183,12 +192,59 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
   const [hearingNotesInput, setHearingNotesInput] = useState("");
 
   useEffect(() => {
-    setCaseStatus(c.status);
-    setCaseRiskLevel(c.riskLevel);
-    setCaseRiskScore(c.riskScore);
-    setCaseHearingDate(c.hearingDate);
+    const baseCase = cases.find((x) => x.id === caseId || x.caseNumber === caseId) ?? {
+      ...cases[0],
+      id: caseId,
+      caseNumber: caseId,
+    };
+    setC(baseCase);
+    setCaseStatus(baseCase.status);
+    setCaseRiskLevel(baseCase.riskLevel);
+    setCaseRiskScore(baseCase.riskScore);
+    setCaseHearingDate(baseCase.hearingDate);
+    setHearingCourtInput(baseCase.courtName);
+    setInvAssignee(baseCase.assignedCounsellor);
 
-    getCaseNotes(c.caseNumber)
+    getCaseById(baseCase.caseNumber)
+      .then((remote) => {
+        const mapped: Case = {
+          ...baseCase,
+          id: remote.id,
+          caseNumber: remote.caseNumber,
+          victimName: remote.victimName,
+          victimAge: remote.victimAge ?? baseCase.victimAge,
+          language: remote.language,
+          caseType: remote.caseType,
+          courtName: remote.courtName,
+          city: remote.city,
+          riskScore: remote.riskScore,
+          riskLevel: remote.riskLevel,
+          status: remote.status,
+          trend: remote.trend,
+          hearingDate: remote.hearingDate,
+          checkInStreak: remote.checkInStreak,
+          totalSessions: remote.totalSessions,
+          caseStartDate: remote.caseStartDate,
+          alertCount: remote.alertCount,
+          assignedCounsellor: remote.assignedCounsellor,
+        };
+        setC(mapped);
+        setCaseStatus(mapped.status);
+        setCaseRiskLevel(mapped.riskLevel);
+        setCaseRiskScore(mapped.riskScore);
+        setCaseHearingDate(mapped.hearingDate);
+        setHearingCourtInput(mapped.courtName);
+        setInvAssignee(mapped.assignedCounsellor);
+      })
+      .catch(() => {
+        // Offline / sample ID keeps fallbackCase
+      });
+
+    getCaseAnalytics(baseCase.caseNumber)
+      .then(setAnalytics)
+      .catch(() => setAnalytics(null));
+
+    getCaseNotes(baseCase.caseNumber)
       .then((remoteNotes) => {
         if (Array.isArray(remoteNotes) && remoteNotes.length > 0) {
           setNotes(remoteNotes);
@@ -198,7 +254,7 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
         // Keep demo notes when offline
       });
 
-    getCaseHearings(c.caseNumber)
+    getCaseHearings(baseCase.caseNumber)
       .then((remoteHearings) => {
         if (!Array.isArray(remoteHearings) || remoteHearings.length === 0) return;
         const mapped: TimelineEvent[] = remoteHearings.map((h) => ({
@@ -213,7 +269,7 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
       .catch(() => {
         // Keep demo timeline when offline
       });
-  }, [c]);
+  }, [caseId]);
 
   const notify = (msg: string) => {
     setFeedback(msg);
@@ -556,9 +612,35 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
             {/* Trend chart */}
             <div className="xl:col-span-2">
               <Card padding="lg">
-                <SectionHeader title="Risk Score Trend" subtitle="Last 30 days · Lower = better wellbeing" />
+                <SectionHeader
+                  title="Risk Score Trend"
+                  subtitle={
+                    analytics && analytics.observations > 0
+                      ? `Live MongoDB Analytics · ${analytics.observations} check-in${analytics.observations === 1 ? "" : "s"} · Data quality: ${analytics.data_quality}`
+                      : "Last 30 days · Lower = better wellbeing"
+                  }
+                  action={
+                    analytics && analytics.observations > 0 ? (
+                      <span className="text-[11px] font-bold text-safe-700 bg-safe-50 border border-safe-200 px-2.5 py-0.5 rounded-full">
+                        {analytics.trajectory}
+                      </span>
+                    ) : undefined
+                  }
+                />
                 <ResponsiveContainer width="100%" height={240}>
-                  <LineChart data={priyaTrend} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                  <LineChart
+                    data={
+                      analytics && analytics.history.length > 0
+                        ? analytics.history.map((h) => ({
+                            label: h.timestamp
+                              ? new Date(h.timestamp).toLocaleDateString("en-IN", { day: "2-digit", month: "short" })
+                              : "",
+                            score: h.risk_score ?? 0,
+                          }))
+                        : priyaTrend
+                    }
+                    margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
                     <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#94A3B8" }} tickLine={false} axisLine={false} />
                     <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: "#94A3B8" }} tickLine={false} axisLine={false} />

@@ -209,7 +209,74 @@ export const escalateCase = async (caseId: string, reason: string, escalatedTo =
   return response.data;
 };
 
+export interface CaseDetailResponse {
+  id: string;
+  caseNumber: string;
+  victimName: string;
+  victimAge?: number | null;
+  language: string;
+  caseType: string;
+  courtName: string;
+  city: string;
+  riskScore: number;
+  riskLevel: 'stable' | 'moderate' | 'high' | 'critical';
+  status: 'active' | 'monitoring' | 'resolved';
+  trend: 'improving' | 'stable' | 'declining';
+  hearingDate: string;
+  checkInStreak: number;
+  totalSessions: number;
+  caseStartDate: string;
+  alertCount: number;
+  assignedCounsellor: string;
+}
+
+export interface GlobalSearchResult {
+  query: string;
+  cases: Array<{
+    id: string;
+    caseNumber: string;
+    caseType: string;
+    city: string | null;
+    court: string | null;
+    riskLevel: string;
+    riskScore: number;
+    status: string;
+  }>;
+  alerts: Array<{
+    id: string;
+    caseNumber: string;
+    severity: string;
+    type: string;
+    title: string;
+    message: string;
+    isResolved: boolean;
+  }>;
+  notes: Array<{
+    id: string;
+    caseNumber: string;
+    content: string;
+    createdAt: string | null;
+  }>;
+  hearings: Array<{
+    id: string;
+    caseNumber: string;
+    hearingDate: string;
+    hearingType: string;
+    court: string | null;
+  }>;
+}
+
 export const getCaseAnalytics = async (caseId: string): Promise<CaseAnalyticsResult> => {
   const response = await apiClient.get(`/cases/${encodeURIComponent(caseId)}/analytics`);
+  return response.data;
+};
+
+export const getCaseById = async (caseId: string): Promise<CaseDetailResponse> => {
+  const response = await apiClient.get(`/cases/${encodeURIComponent(caseId)}`);
+  return response.data;
+};
+
+export const globalSearch = async (query: string): Promise<GlobalSearchResult> => {
+  const response = await apiClient.get('/search', { params: { q: query } });
   return response.data;
 };

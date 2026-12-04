@@ -24,6 +24,7 @@ function getBeneficiaryCode(c: Case): string {
 
 export default function CasesPage({ onSelectCase }: CasesPageProps) {
   const [caseList, setCaseList] = useState<Case[]>(initialCases);
+  const [isLiveCaseload, setIsLiveCaseload] = useState(false);
   const [search, setSearch] = useState("");
   const [riskFilter, setRiskFilter] = useState<"all" | RiskLevel>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | Case["status"]>("all");
@@ -49,50 +50,46 @@ export default function CasesPage({ onSelectCase }: CasesPageProps) {
     getCases()
       .then((remote) => {
         if (!Array.isArray(remote) || remote.length === 0) return;
-        setCaseList((prev) => {
-          const existingNumbers = new Set(prev.map((c) => c.caseNumber));
-          const merged: Case[] = [...prev];
-          for (const r of remote) {
-            const caseNum = r.caseNumber || r.id;
-            if (existingNumbers.has(caseNum)) continue;
-            const normalizedRisk = (r.riskLevel?.toLowerCase() || "stable") as RiskLevel;
-            const normalizedTrend =
-              r.trend === "worsening" || r.trend === "declining"
-                ? "declining"
-                : r.trend === "improving"
-                ? "improving"
-                : "stable";
-            const normalizedStatus = (
-              r.status === "monitoring" || r.status === "resolved" ? r.status : "active"
-            ) as Case["status"];
-            merged.push({
-              id: r.id,
-              caseNumber: caseNum,
-              victimName: r.patientName || "Beneficiary",
-              victimAge: 30,
-              gender: "Female",
-              caseType: r.caseType || "Support Case",
-              courtName: r.court || "District Court",
-              assignedCounsellor: "Dr. Meera Iyer",
-              riskScore: r.riskScore ?? 25,
-              riskLevel: ["stable", "moderate", "high", "critical"].includes(normalizedRisk)
-                ? normalizedRisk
-                : "stable",
-              lastCheckIn: new Date().toISOString().slice(0, 10),
-              nextCheckIn: new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10),
-              checkInStreak: r.streak ?? 0,
-              totalSessions: 1,
-              caseStartDate: new Date().toISOString().slice(0, 10),
-              hearingDate: r.nextSession ? r.nextSession.slice(0, 10) : "TBD",
-              language: "Hindi",
-              city: r.city || "Mumbai",
-              status: normalizedStatus,
-              trend: normalizedTrend,
-              alertCount: 0,
-            });
-          }
-          return merged;
+        const mapped: Case[] = remote.map((r) => {
+          const caseNum = r.caseNumber || r.id;
+          const normalizedRisk = (r.riskLevel?.toLowerCase() || "stable") as RiskLevel;
+          const normalizedTrend =
+            r.trend === "worsening" || r.trend === "declining"
+              ? "declining"
+              : r.trend === "improving"
+              ? "improving"
+              : "stable";
+          const normalizedStatus = (
+            r.status === "monitoring" || r.status === "resolved" ? r.status : "active"
+          ) as Case["status"];
+          return {
+            id: r.id,
+            caseNumber: caseNum,
+            victimName: "Anonymized Beneficiary",
+            victimAge: 30,
+            gender: "Female",
+            caseType: r.caseType || "Support Case",
+            courtName: r.court || "District Court",
+            assignedCounsellor: "Dr. Meera Iyer",
+            riskScore: r.riskScore ?? 25,
+            riskLevel: ["stable", "moderate", "high", "critical"].includes(normalizedRisk)
+              ? normalizedRisk
+              : "stable",
+            lastCheckIn: new Date().toISOString().slice(0, 10),
+            nextCheckIn: new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10),
+            checkInStreak: r.streak ?? 0,
+            totalSessions: 1,
+            caseStartDate: new Date().toISOString().slice(0, 10),
+            hearingDate: r.nextSession ? r.nextSession.slice(0, 10) : "TBD",
+            language: "Hindi",
+            city: r.city || "Mumbai",
+            status: normalizedStatus,
+            trend: normalizedTrend,
+            alertCount: 0,
+          };
         });
+        setCaseList(mapped);
+        setIsLiveCaseload(true);
       })
       .catch(() => {
         // Offline/demo mode keeps sampleData cases
@@ -268,7 +265,14 @@ export default function CasesPage({ onSelectCase }: CasesPageProps) {
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold font-display text-navy-900">All Cases</h1>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-2xl font-bold font-display text-navy-900">All Cases</h1>
+            {isLiveCaseload && (
+              <span className="text-[11px] font-bold text-safe-700 bg-safe-50 border border-safe-200 px-2.5 py-0.5 rounded-full">
+                Live Atlas Caseload
+              </span>
+            )}
+          </div>
           <p className="text-sm text-slate-500 mt-1">
             {filtered.length} of {caseList.length} cases shown
           </p>

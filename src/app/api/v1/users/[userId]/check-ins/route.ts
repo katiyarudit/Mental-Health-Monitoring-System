@@ -38,6 +38,7 @@ export async function GET(
         mode: ci.mode,
         raw_score: ci.rawScore,
         wellbeing_score: ci.wellbeingScore,
+        risk_score: ci.riskScore,
         risk_level: ci.riskLevel,
         mood: ci.mood ?? null,
         duration_seconds: ci.durationSeconds ?? null,

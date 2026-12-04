@@ -9,11 +9,12 @@ interface VoiceCheckInProps {
   userId: string;
   onComplete: () => void;
   onBack: () => void;
+  onOpenSupport?: () => void;
 }
 
 type Stage = "ready" | "recording" | "processing" | "done";
 
-export default function VoiceCheckIn({ userId, onComplete, onBack }: VoiceCheckInProps) {
+export default function VoiceCheckIn({ userId, onComplete, onBack, onOpenSupport }: VoiceCheckInProps) {
   const [stage, setStage] = useState<Stage>("ready");
   const [seconds, setSeconds] = useState(0);
   const [selectedLanguage, setSelectedLanguage] = useState("Hindi");
@@ -103,7 +104,7 @@ export default function VoiceCheckIn({ userId, onComplete, onBack }: VoiceCheckI
       risk = "medium";
     }
     
-    return <CheckInResultScreen riskLevel={risk} factors={factors} onComplete={onComplete} />;
+    return <CheckInResultScreen riskLevel={risk} factors={factors} onComplete={onComplete} onOpenSupport={onOpenSupport} />;
   }
 
   return (
