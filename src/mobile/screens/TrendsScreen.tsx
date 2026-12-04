@@ -1,7 +1,18 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { Card, RiskBadge, ProgressBar, SectionHeader } from "../../components/ds";
+import {
+  Smile,
+  Moon,
+  Shield,
+  Users,
+  Scale,
+  Mic,
+  ClipboardList,
+  Award,
+  ArrowLeft,
+} from "lucide-react";
+import { Card, RiskBadge, ProgressBar, SectionHeader, Skeleton } from "../../components/ds";
 import { mobileUserTrend } from "../../data/sampleData";
 import { checkInsService } from "../../services/checkIns";
 import {
@@ -21,11 +32,11 @@ interface TrendsScreenProps {
 }
 
 const DOMAIN_DISPLAY = [
-  { key: "mood", label: "Mood & Emotions", emoji: "😊", fallback: 72 },
-  { key: "sleep", label: "Sleep Quality", emoji: "😴", fallback: 45 },
-  { key: "safety", label: "Sense of Safety", emoji: "🛡️", fallback: 80 },
-  { key: "social_support", label: "Social Support", emoji: "🤝", fallback: 55 },
-  { key: "legal_anxiety", label: "Legal Calmness", emoji: "⚖️", fallback: 60 },
+  { key: "mood", label: "Mood & Emotions", Icon: Smile, fallback: 72 },
+  { key: "sleep", label: "Sleep Quality", Icon: Moon, fallback: 45 },
+  { key: "safety", label: "Sense of Safety", Icon: Shield, fallback: 80 },
+  { key: "social_support", label: "Social Support", Icon: Users, fallback: 55 },
+  { key: "legal_anxiety", label: "Legal Calmness", Icon: Scale, fallback: 60 },
 ];
 
 export default function TrendsScreen({ userId, onBack }: TrendsScreenProps) {
@@ -72,7 +83,6 @@ export default function TrendsScreen({ userId, onBack }: TrendsScreenProps) {
     const map = new Map<string, number>();
     if (latestSession?.domain_scores) {
       for (const ds of latestSession.domain_scores) {
-        // Convert 0-10 distress to 0-100 wellbeing percentage
         map.set(ds.domain, Math.max(0, Math.min(100, Math.round((10 - ds.score) * 10))));
       }
     }
@@ -89,33 +99,33 @@ export default function TrendsScreen({ userId, onBack }: TrendsScreenProps) {
         {onBack && (
           <button
             onClick={onBack}
-            className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200 transition-smooth shrink-0"
+            className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700 hover:bg-slate-200 transition-smooth shrink-0 cursor-pointer"
             aria-label="Back"
           >
-            ←
+            <ArrowLeft className="w-4 h-4" />
           </button>
         )}
         <div>
-          <h1 className="text-2xl font-bold font-display text-navy-900">My Progress</h1>
-          <p className="text-sm text-slate-500 mt-0.5">Track your wellbeing over time</p>
+          <h1 className="text-2xl font-bold font-display text-navy-950">My Progress</h1>
+          <p className="text-sm text-slate-600 mt-0.5">Track your wellbeing over time</p>
         </div>
       </div>
 
       {/* Summary cards */}
       <div className="px-5 grid grid-cols-3 gap-3">
-        <Card padding="sm" className="text-center bg-navy-50 border-0">
-          <p className="text-xl font-bold font-display text-navy-900">{latest}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Latest Risk</p>
+        <Card padding="sm" className="text-center bg-navy-50 border-navy-100">
+          <p className="text-xl font-bold font-display text-navy-950 tabular-nums">{latest}</p>
+          <p className="text-xs text-slate-600 mt-0.5">Latest Risk</p>
         </Card>
-        <Card padding="sm" className="text-center bg-safe-50 border-0">
-          <p className="text-xl font-bold font-display text-safe-700">
+        <Card padding="sm" className="text-center bg-safe-50 border-safe-200">
+          <p className="text-xl font-bold font-display text-safe-700 tabular-nums">
             {change >= 0 ? `-${change}` : `+${Math.abs(change)}`}
           </p>
-          <p className="text-xs text-slate-500 mt-0.5">{change >= 0 ? "Risk Reduced" : "Risk Change"}</p>
+          <p className="text-xs text-slate-600 mt-0.5">{change >= 0 ? "Risk Reduced" : "Risk Change"}</p>
         </Card>
-        <Card padding="sm" className="text-center bg-slate-50 border-0">
-          <p className="text-xl font-bold font-display text-slate-700">{history.length}</p>
-          <p className="text-xs text-slate-500 mt-0.5">Check-ins</p>
+        <Card padding="sm" className="text-center bg-white border-slate-200/80">
+          <p className="text-xl font-bold font-display text-navy-950 tabular-nums">{history.length}</p>
+          <p className="text-xs text-slate-600 mt-0.5">Check-ins</p>
         </Card>
       </div>
 
@@ -124,7 +134,7 @@ export default function TrendsScreen({ userId, onBack }: TrendsScreenProps) {
         <Card padding="md">
           <div className="flex items-center justify-between mb-3">
             <SectionHeader
-              title={hasLiveChart ? "Your Risk Score Trend" : "Wellbeing Score Trend (Sample)"}
+              title={hasLiveChart ? "Your Risk Score Trend" : "Wellbeing Score Trend"}
               className="mb-0"
             />
             <div className="flex gap-1">
@@ -132,7 +142,7 @@ export default function TrendsScreen({ userId, onBack }: TrendsScreenProps) {
                 <button
                   key={p}
                   onClick={() => setPeriod(p)}
-                  className={`text-xs px-2.5 py-1 rounded-lg font-semibold transition-smooth ${
+                  className={`text-xs px-2.5 py-1 rounded-lg font-semibold transition-smooth cursor-pointer ${
                     period === p ? "bg-navy-700 text-white" : "bg-slate-100 text-slate-600"
                   }`}
                 >
@@ -144,8 +154,8 @@ export default function TrendsScreen({ userId, onBack }: TrendsScreenProps) {
           <ResponsiveContainer width="100%" height={180}>
             <LineChart data={data} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-              <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#94A3B8" }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
-              <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: "#94A3B8" }} tickLine={false} axisLine={false} />
+              <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#64748B" }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
+              <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: "#64748B" }} tickLine={false} axisLine={false} />
               <ReferenceLine y={60} stroke="#EA580C" strokeDasharray="3 3" strokeOpacity={0.4} label={{ value: "High", position: "insideTopRight", fontSize: 9, fill: "#EA580C" }} />
               <ReferenceLine y={40} stroke="#D97706" strokeDasharray="3 3" strokeOpacity={0.4} label={{ value: "Mod", position: "insideTopRight", fontSize: 9, fill: "#D97706" }} />
               <Tooltip
@@ -162,25 +172,27 @@ export default function TrendsScreen({ userId, onBack }: TrendsScreenProps) {
               />
             </LineChart>
           </ResponsiveContainer>
-          <p className="text-xs text-slate-400 mt-1 text-center">Lower score = better wellbeing · Not a clinical diagnosis</p>
+          <p className="text-xs text-slate-500 mt-1 text-center">Lower score = better wellbeing · Not a clinical diagnosis</p>
         </Card>
       </div>
 
       {/* Domain breakdown */}
       <div className="px-5">
         <Card padding="md">
-          <p className="text-sm font-bold font-display text-navy-900 mb-4">
+          <p className="text-sm font-bold font-display text-navy-950 mb-4">
             {history.length > 0 ? "Latest Wellbeing Areas" : "This Week's Areas"}
           </p>
           <div className="space-y-4">
-            {domainAreas.map(({ label, score, emoji }) => (
+            {domainAreas.map(({ label, score, Icon }) => (
               <div key={label}>
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center gap-2">
-                    <span className="text-base">{emoji}</span>
+                    <div className="w-6 h-6 rounded-lg bg-navy-50 text-navy-700 flex items-center justify-center">
+                      <Icon className="w-3.5 h-3.5" />
+                    </div>
                     <span className="text-sm text-slate-700 font-medium">{label}</span>
                   </div>
-                  <span className="text-sm font-bold font-display text-navy-900">{score}%</span>
+                  <span className="text-sm font-bold font-display text-navy-950 tabular-nums">{score}%</span>
                 </div>
                 <ProgressBar value={score} size="sm" color="#16A34A" />
               </div>
@@ -194,7 +206,10 @@ export default function TrendsScreen({ userId, onBack }: TrendsScreenProps) {
         <SectionHeader title="Past Check-ins" subtitle="Your recent sessions" />
 
         {loading ? (
-          <div className="py-8 text-center text-slate-500 text-sm">Loading history...</div>
+          <div className="space-y-3">
+            <Skeleton className="h-24 w-full rounded-2xl" />
+            <Skeleton className="h-24 w-full rounded-2xl" />
+          </div>
         ) : error ? (
           <div className="py-4 text-center text-critical-600 text-sm">{error}</div>
         ) : history.length === 0 ? (
@@ -210,14 +225,18 @@ export default function TrendsScreen({ userId, onBack }: TrendsScreenProps) {
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl ${
-                          session.mode === "voice" ? "bg-navy-50" : "bg-slate-50"
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                          session.mode === "voice" ? "bg-navy-50 text-navy-700" : "bg-slate-100 text-slate-700"
                         }`}
                       >
-                        {session.mode === "voice" ? "🎙️" : "📝"}
+                        {session.mode === "voice" ? (
+                          <Mic className="w-5 h-5" />
+                        ) : (
+                          <ClipboardList className="w-5 h-5" />
+                        )}
                       </div>
                       <div>
-                        <p className="text-sm font-semibold text-navy-900 font-display">
+                        <p className="text-sm font-semibold text-navy-950 font-display">
                           {new Date(session.created_at).toLocaleDateString("en-IN", {
                             day: "2-digit",
                             month: "short",
@@ -230,13 +249,13 @@ export default function TrendsScreen({ userId, onBack }: TrendsScreenProps) {
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="text-lg font-bold font-display text-navy-900">{displayScore}</p>
+                      <p className="text-lg font-bold font-display text-navy-950 tabular-nums">{displayScore}</p>
                       <RiskBadge level={session.risk_level || "stable"} size="sm" showDot={false} />
                     </div>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {session.domain_scores?.map((d: any, i: number) => (
-                      <span key={i} className="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">
+                      <span key={i} className="text-xs bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">
                         {d.domain.replace("_", " ")} ({d.score}/10)
                       </span>
                     ))}
@@ -252,10 +271,12 @@ export default function TrendsScreen({ userId, onBack }: TrendsScreenProps) {
       <div className="px-5">
         <Card padding="md" className="bg-gradient-to-br from-navy-900 to-navy-800 border-0 text-white">
           <div className="flex items-center gap-3">
-            <span className="text-3xl">🏆</span>
+            <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center text-amber-300 shrink-0">
+              <Award className="w-6 h-6" />
+            </div>
             <div>
-              <p className="text-sm font-bold font-display">{history.length} Check-ins Completed!</p>
-              <p className="text-xs text-navy-300 mt-0.5">You are doing great. Every step matters.</p>
+              <p className="text-sm font-bold font-display">{history.length} Check-ins Completed</p>
+              <p className="text-xs text-slate-300 mt-0.5">Every step builds your resilience.</p>
             </div>
           </div>
         </Card>

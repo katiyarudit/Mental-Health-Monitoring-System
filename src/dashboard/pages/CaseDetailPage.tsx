@@ -2,6 +2,21 @@
 
 import React, { useState, useEffect } from "react";
 import {
+  ArrowLeft,
+  CheckCircle2,
+  Calendar,
+  Phone,
+  Plus,
+  FileText,
+  AlertTriangle,
+  Sparkles,
+  Scale,
+  TrendingUp,
+  Mic,
+  ClipboardList,
+  Building2,
+} from "lucide-react";
+import {
   getCaseById,
   getCaseAnalytics,
   getCaseExplanation,
@@ -482,18 +497,22 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
       <div className="flex items-center gap-3">
         <button
           onClick={onBack}
-          className="text-sm text-navy-700 font-semibold hover:underline flex items-center gap-1"
+          className="inline-flex items-center gap-1.5 text-sm text-navy-700 font-semibold hover:underline cursor-pointer"
         >
-          ← Cases
+          <ArrowLeft className="w-4 h-4" />
+          Cases
         </button>
         <span className="text-slate-300">/</span>
-        <span className="text-sm text-slate-500 font-mono-data">BEN-{benSuffix}</span>
+        <span className="text-sm text-slate-600 font-mono-data font-medium">BEN-{benSuffix}</span>
       </div>
 
       {feedback && (
         <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-safe-50 border border-safe-200 text-safe-700 text-sm font-medium">
-          <span>✅ {feedback}</span>
-          <button onClick={() => setFeedback(null)} className="text-xs font-bold hover:underline">
+          <span className="inline-flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            {feedback}
+          </span>
+          <button onClick={() => setFeedback(null)} className="text-xs font-bold hover:underline cursor-pointer">
             Dismiss
           </button>
         </div>
@@ -529,24 +548,29 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
           {/* Score and Actions */}
           <div className="flex items-center gap-4">
             <RiskGauge score={caseRiskScore} size={100} label="Risk Score" />
-            <div className="flex flex-col gap-2 min-w-[160px]">
+            <div className="flex flex-col gap-2 min-w-[180px]">
               <Button variant="primary" size="sm" onClick={() => setShowSchedule(true)}>
-                📅 Schedule counselling
+                <Calendar className="w-3.5 h-3.5" />
+                Schedule counselling
               </Button>
               <Button variant="secondary" size="sm" onClick={() => setShowContact(true)}>
-                📞 Contact beneficiary
+                <Phone className="w-3.5 h-3.5" />
+                Contact beneficiary
               </Button>
               <Button variant="outline" size="sm" onClick={() => setShowInterventionModal(true)}>
-                ➕ Create intervention
+                <Plus className="w-3.5 h-3.5" />
+                Create intervention
               </Button>
               <Button variant="outline" size="sm" onClick={() => setShowNoteModal(true)}>
-                📝 Add note
+                <FileText className="w-3.5 h-3.5" />
+                Add note
               </Button>
               <button
                 onClick={() => setShowEscalateModal(true)}
-                className="px-3 py-1.5 text-xs font-semibold rounded-lg transition-smooth border border-critical-200 text-critical-700 bg-white hover:bg-critical-50"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl transition-smooth border border-critical-200 text-critical-700 bg-white hover:bg-critical-50 cursor-pointer"
               >
-                ⚠️ Escalate case
+                <AlertTriangle className="w-3.5 h-3.5" />
+                Escalate case
               </button>
             </div>
           </div>
@@ -563,7 +587,7 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
             { label: "Case Started", value: c.caseStartDate },
             { label: "Counsellor", value: c.assignedCounsellor },
             { label: "Total Sessions", value: `${c.totalSessions}` },
-            { label: "Check-in Streak", value: `${c.checkInStreak} days 🔥` },
+            { label: "Check-in Streak", value: `${c.checkInStreak} days` },
           ].map(({ label, value, mono, urgent }) => (
             <div key={label}>
               <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider mb-0.5">{label}</p>
@@ -659,8 +683,9 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
                       activeDot={{ r: 5, fill: "#1E3A8A" }} />
                   </LineChart>
                 </ResponsiveContainer>
-                <p className="text-xs text-slate-400 mt-2">
-                  ⚠️ This score is a decision-support indicator only and does not constitute a clinical diagnosis.
+                <p className="flex items-center gap-1.5 text-xs text-slate-500 mt-2">
+                  <AlertTriangle className="w-3.5 h-3.5 text-risk-600 shrink-0" />
+                  <span>This score is a decision-support indicator only and does not constitute a clinical diagnosis.</span>
                 </p>
               </Card>
             </div>
@@ -690,7 +715,7 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
 
               <Card padding="lg" className="border-slate-200">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-lg">🤖</span>
+                  <Sparkles className="w-4 h-4 text-navy-600 shrink-0" />
                   <p className="text-sm font-bold font-display text-navy-900">Factors contributing to current risk</p>
                 </div>
                 <p className="text-xs text-slate-500 mb-5 leading-relaxed">
@@ -728,11 +753,11 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
             <div className="xl:col-span-2">
               <Card padding="lg">
                 <SectionHeader
-                  title="⚖️ Legal Case Timeline"
+                  title="Legal Case Timeline"
                   subtitle="Visualizing how legal case-management data intersects with mental health markers"
                   action={
                     <Button variant="outline" size="sm" onClick={() => setShowHearingModal(true)}>
-                      + Add Hearing
+                      <Plus className="w-3.5 h-3.5" /> Add Hearing
                     </Button>
                   }
                 />
@@ -744,9 +769,15 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
                         <div className="relative z-10 w-12 h-12 rounded-full border-4 border-white flex items-center justify-center shrink-0 shadow-sm" style={{
                           backgroundColor: ev.type === 'alert' ? '#FEF2F2' : ev.type === 'health' ? '#FFFBEB' : ev.type === 'intervention' ? '#F0FDF4' : ev.future ? '#F8FAFC' : '#F1F5F9'
                         }}>
-                          <span className="text-xl">
-                            {ev.type === 'legal' ? '⚖️' : ev.type === 'health' ? '📈' : ev.type === 'alert' ? '🤖' : '📞'}
-                          </span>
+                          {ev.type === 'legal' ? (
+                            <Scale className="w-5 h-5 text-navy-700" />
+                          ) : ev.type === 'health' ? (
+                            <TrendingUp className="w-5 h-5 text-orange-600" />
+                          ) : ev.type === 'alert' ? (
+                            <Sparkles className="w-5 h-5 text-critical-600" />
+                          ) : (
+                            <Phone className="w-5 h-5 text-safe-600" />
+                          )}
                         </div>
                         <div className={`flex-1 p-4 rounded-xl border ${
                           ev.type === 'alert' ? 'border-critical-200 bg-critical-50' :
@@ -782,11 +813,11 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
             <div>
               <Card padding="lg">
                 <SectionHeader
-                  title="📝 Counsellor Notes"
+                  title="Counsellor Notes"
                   subtitle={`${notes.length} clinical note${notes.length === 1 ? "" : "s"}`}
                   action={
                     <Button variant="secondary" size="sm" onClick={() => setShowNoteModal(true)}>
-                      + Add
+                      <Plus className="w-3.5 h-3.5" /> Add
                     </Button>
                   }
                 />
@@ -819,7 +850,7 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
       {activeTab === "check-ins" && (
         <div className="space-y-4">
           <Card padding="lg" className="border-navy-100 bg-navy-50/50">
-            <SectionHeader title="🎙️ Voice Analysis Trend" subtitle="Emotional markers detected across recent audio check-ins" />
+            <SectionHeader title="Voice Analysis Trend" subtitle="Emotional markers detected across recent audio check-ins" />
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 mt-2">
               <div className="bg-white p-3 rounded-xl border border-slate-100">
                 <p className="text-xs text-slate-500 font-semibold mb-1">Speech Rate</p>
@@ -850,8 +881,8 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
             <Card key={s.id} padding="lg">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl ${s.mode === "voice" ? "bg-navy-50" : "bg-slate-50"}`}>
-                    {s.mode === "voice" ? "🎙️" : "📝"}
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${s.mode === "voice" ? "bg-navy-50 text-navy-700" : "bg-slate-100 text-slate-600"}`}>
+                    {s.mode === "voice" ? <Mic className="w-5 h-5" /> : <ClipboardList className="w-5 h-5" />}
                   </div>
                   <div>
                     <p className="text-sm font-bold font-display text-navy-900">
@@ -900,20 +931,22 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
             <SectionHeader title="Create Intervention" subtitle="Initiate a new action for this beneficiary" />
             <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mt-4">
               {[
-                { icon: "📞", label: "Contact beneficiary", action: () => setShowContact(true) },
-                { icon: "📅", label: "Schedule counselling", action: () => setShowSchedule(true) },
-                { icon: "🏥", label: "Refer to support", action: () => openInterventionWithPreset("Refer to mental-health support") },
-                { icon: "⚖️", label: "Request legal aid", action: () => openInterventionWithPreset("Request legal aid") },
-                { icon: "⚠️", label: "Escalate to authority", action: () => setShowEscalateModal(true) },
-                { icon: "📝", label: "Record intervention", action: () => openInterventionWithPreset("Record intervention") },
-              ].map((a, i) => (
+                { Icon: Phone, label: "Contact beneficiary", action: () => setShowContact(true) },
+                { Icon: Calendar, label: "Schedule counselling", action: () => setShowSchedule(true) },
+                { Icon: Building2, label: "Refer to support", action: () => openInterventionWithPreset("Refer to mental-health support") },
+                { Icon: Scale, label: "Request legal aid", action: () => openInterventionWithPreset("Request legal aid") },
+                { Icon: AlertTriangle, label: "Escalate to authority", action: () => setShowEscalateModal(true) },
+                { Icon: FileText, label: "Record intervention", action: () => openInterventionWithPreset("Record intervention") },
+              ].map(({ Icon, label, action }, i) => (
                 <button
                   key={i}
-                  onClick={a.action}
-                  className="flex flex-col items-center justify-center p-4 rounded-xl border border-slate-200 hover:border-navy-400 hover:bg-navy-50 transition-smooth text-center gap-2"
+                  onClick={action}
+                  className="flex flex-col items-center justify-center p-4 rounded-xl border border-slate-200 hover:border-navy-400 hover:bg-navy-50 transition-smooth text-center gap-2.5 cursor-pointer"
                 >
-                  <span className="text-2xl">{a.icon}</span>
-                  <span className="text-[11px] font-bold text-navy-900 leading-tight uppercase tracking-wider">{a.label}</span>
+                  <div className="w-9 h-9 rounded-lg bg-navy-50 text-navy-700 flex items-center justify-center">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <span className="text-[11px] font-bold text-navy-900 leading-tight uppercase tracking-wider">{label}</span>
                 </button>
               ))}
             </div>
@@ -954,9 +987,10 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
 
                     <button
                       onClick={() => handleCompleteIntervention(inv.id)}
-                      className="text-xs font-semibold text-safe-700 bg-safe-50 hover:bg-safe-100 border border-safe-200 px-3 py-1.5 rounded-lg transition-colors"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-safe-700 bg-safe-50 hover:bg-safe-100 border border-safe-200 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
                     >
-                      ✅ Mark Completed
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Mark Completed
                     </button>
                   </div>
                 ))}
@@ -997,7 +1031,7 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
       )}
 
       {/* AI Modal */}
-      <Modal open={showAI} onClose={() => setShowAI(false)} title="🤖 AI Risk Explanation" maxWidth="max-w-xl">
+      <Modal open={showAI} onClose={() => setShowAI(false)} title="AI Risk Explanation" maxWidth="max-w-xl">
         <div className="space-y-4">
           <div className="flex items-center gap-3 p-3 bg-navy-50 rounded-xl">
             <RiskGauge score={caseRiskScore} size={64} />
@@ -1009,8 +1043,9 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
           <p className="text-sm text-slate-700 leading-relaxed">
             {counsellorSessions[0].aiSummary}
           </p>
-          <p className="text-xs text-slate-400 border-t border-slate-100 pt-3">
-            ⚠️ This is an AI-generated decision-support indicator. It must not be used as a substitute for professional clinical assessment.
+          <p className="flex items-center gap-1.5 text-xs text-slate-500 border-t border-slate-100 pt-3">
+            <AlertTriangle className="w-3.5 h-3.5 text-risk-600 shrink-0" />
+            <span>This is an AI-generated decision-support indicator. It must not be used as a substitute for professional clinical assessment.</span>
           </p>
           <Button variant="primary" fullWidth onClick={() => setShowAI(false)}>Close</Button>
         </div>
@@ -1055,7 +1090,7 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
       </Modal>
 
       {/* Contact Beneficiary Modal */}
-      <Modal open={showContact} onClose={() => setShowContact(false)} title="📞 Contact Beneficiary">
+      <Modal open={showContact} onClose={() => setShowContact(false)} title="Contact Beneficiary">
         <form onSubmit={handleContactSubmit} className="space-y-4">
           <div className="grid grid-cols-3 gap-2">
             {(["Phone Call", "Check-in Prompt", "SMS Outreach"] as const).map((channel) => (
@@ -1096,7 +1131,7 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
       </Modal>
 
       {/* Create Intervention Modal */}
-      <Modal open={showInterventionModal} onClose={() => setShowInterventionModal(false)} title="➕ Create Intervention">
+      <Modal open={showInterventionModal} onClose={() => setShowInterventionModal(false)} title="Create Intervention">
         <form onSubmit={handleCreateIntervention} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">Intervention Type</label>
@@ -1158,7 +1193,7 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
       </Modal>
 
       {/* Add Note Modal */}
-      <Modal open={showNoteModal} onClose={() => setShowNoteModal(false)} title="📝 Add Counsellor Note">
+      <Modal open={showNoteModal} onClose={() => setShowNoteModal(false)} title="Add Counsellor Note">
         <form onSubmit={handleAddNoteSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">Clinical / Case Note</label>
@@ -1183,7 +1218,7 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
       </Modal>
 
       {/* Escalate Case Modal */}
-      <Modal open={showEscalateModal} onClose={() => setShowEscalateModal(false)} title="⚠️ Escalate Case">
+      <Modal open={showEscalateModal} onClose={() => setShowEscalateModal(false)} title="Escalate Case">
         <form onSubmit={handleEscalateSubmit} className="space-y-4">
           <div className="p-3 rounded-xl bg-critical-50 border border-critical-200 text-xs text-critical-700 leading-relaxed">
             Escalating marks this case as <strong>Critical</strong>, raises an active high-priority alert, and records an audit note.
@@ -1224,7 +1259,7 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
       </Modal>
 
       {/* Add Hearing Modal */}
-      <Modal open={showHearingModal} onClose={() => setShowHearingModal(false)} title="⚖️ Schedule Legal Hearing">
+      <Modal open={showHearingModal} onClose={() => setShowHearingModal(false)} title="Schedule Legal Hearing">
         <form onSubmit={handleAddHearingSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>

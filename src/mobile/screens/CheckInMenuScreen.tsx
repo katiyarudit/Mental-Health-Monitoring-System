@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Mic, ClipboardList, Lightbulb, ArrowRight, Clock } from "lucide-react";
 import { Card } from "../../components/ds";
 
 interface Props {
@@ -10,62 +11,86 @@ interface Props {
 
 export default function CheckInMenuScreen({ onStartText, onStartVoice }: Props) {
   return (
-    <div className="flex flex-col gap-6 px-5 pt-6 pb-8">
+    <div className="flex flex-col gap-5 px-5 pt-6 pb-8">
       <div>
-        <h1 className="text-2xl font-bold font-display text-navy-900">Daily Check-in</h1>
-        <p className="text-sm text-slate-500 mt-1">
-          Take a few minutes to share how you're feeling today.
+        <h1 className="text-2xl font-bold font-display text-navy-950">Daily Check-in</h1>
+        <p className="text-sm text-slate-600 mt-1">
+          Take a few minutes to share how you&apos;re feeling today.
         </p>
       </div>
 
       <div className="space-y-4">
-        <button onClick={onStartVoice} className="w-full text-left active:scale-98 transition-transform">
-          <Card padding="lg" className="bg-navy-700 border-0 text-white hover:bg-navy-800 transition-colors">
+        <button
+          onClick={onStartVoice}
+          className="w-full text-left active:scale-[0.98] transition-transform cursor-pointer"
+        >
+          <Card
+            padding="lg"
+            className="bg-gradient-to-br from-navy-800 to-navy-700 border-0 text-white hover:from-navy-900 hover:to-navy-800 transition-colors shadow-lg shadow-navy-900/15"
+          >
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center shrink-0">
-                <span className="text-3xl">🎙️</span>
+              <div className="w-14 h-14 bg-white/15 border border-white/20 rounded-2xl flex items-center justify-center shrink-0">
+                <Mic className="w-7 h-7 text-white" />
               </div>
               <div>
                 <p className="text-lg font-bold font-display mb-1">Voice Check-in</p>
-                <p className="text-xs text-navy-200 leading-relaxed">
-                  Speak naturally in your own language. Fast and easy.
+                <p className="text-xs text-slate-200 leading-relaxed">
+                  Speak naturally in your own language. Fast and supportive.
                 </p>
               </div>
             </div>
-            <div className="mt-4 flex items-center justify-between">
-              <span className="text-xs font-semibold bg-white/10 px-3 py-1.5 rounded-full">~3 mins</span>
-              <span className="font-bold">Start →</span>
+            <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/15 px-3 py-1 rounded-full">
+                <Clock className="w-3.5 h-3.5" /> ~3 mins
+              </span>
+              <span className="inline-flex items-center gap-1 text-sm font-bold">
+                Start <ArrowRight className="w-4 h-4" />
+              </span>
             </div>
           </Card>
         </button>
 
-        <button onClick={onStartText} className="w-full text-left active:scale-98 transition-transform">
-          <Card padding="lg" className="bg-white border-2 border-slate-100 hover:border-navy-200 transition-colors">
+        <button
+          onClick={onStartText}
+          className="w-full text-left active:scale-[0.98] transition-transform cursor-pointer"
+        >
+          <Card
+            padding="lg"
+            className="bg-white border-2 border-slate-200/80 hover:border-navy-300 transition-colors"
+          >
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 bg-navy-50 text-navy-700 rounded-2xl flex items-center justify-center shrink-0">
-                <span className="text-3xl">📝</span>
+              <div className="w-14 h-14 bg-navy-50 border border-navy-100 text-navy-700 rounded-2xl flex items-center justify-center shrink-0">
+                <ClipboardList className="w-7 h-7" />
               </div>
               <div>
-                <p className="text-lg font-bold font-display text-navy-900 mb-1">Text Questionnaire</p>
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  Answer a few simple questions by tapping emojis.
+                <p className="text-lg font-bold font-display text-navy-950 mb-1">
+                  Text Questionnaire
+                </p>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Answer 5 simple questions with guided mood options.
                 </p>
               </div>
             </div>
-            <div className="mt-4 flex items-center justify-between text-navy-700">
-              <span className="text-xs font-semibold bg-slate-50 px-3 py-1.5 rounded-full">~5 mins</span>
-              <span className="font-bold">Start →</span>
+            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-navy-700">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full">
+                <Clock className="w-3.5 h-3.5" /> ~5 mins
+              </span>
+              <span className="inline-flex items-center gap-1 text-sm font-bold">
+                Start <ArrowRight className="w-4 h-4" />
+              </span>
             </div>
           </Card>
         </button>
       </div>
 
-      <div className="mt-4">
-        <Card padding="md" className="bg-safe-50 border-safe-100">
+      <div className="mt-2">
+        <Card padding="md" className="bg-safe-50 border-safe-200">
           <div className="flex items-start gap-3">
-            <span className="text-lg mt-0.5">💡</span>
-            <p className="text-xs text-safe-800 leading-relaxed">
-              <strong>Why check in?</strong> Regular check-ins help your counsellor understand your situation better and provide you with the right support at the right time.
+            <div className="w-8 h-8 rounded-lg bg-safe-100 text-safe-700 flex items-center justify-center shrink-0">
+              <Lightbulb className="w-4 h-4" />
+            </div>
+            <p className="text-xs text-safe-700 leading-relaxed">
+              <strong>Why check in?</strong> Regular check-ins help your counsellor notice subtle stress shifts early and coordinate support at the right time.
             </p>
           </div>
         </Card>

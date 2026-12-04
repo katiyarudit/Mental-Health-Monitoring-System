@@ -1,12 +1,31 @@
 "use client";
 
 import React, { useState } from "react";
+import {
+  PhoneCall,
+  Heart,
+  ShieldAlert,
+  Scale,
+  Wind,
+  Moon,
+  Users,
+  Sparkles,
+  Hand,
+  Shield,
+  MessageSquare,
+  Calendar,
+  Lock,
+  CheckCircle2,
+  ArrowRight,
+  ChevronRight,
+  type LucideIcon,
+} from "lucide-react";
 import { Card, Button, Modal, SectionHeader } from "../../components/ds";
 import CalmingToolkitModal from "../components/CalmingToolkitModal";
 import SafetyPlanModal from "../components/SafetyPlanModal";
 
 interface SupportArticle {
-  emoji: string;
+  Icon: LucideIcon;
   title: string;
   time: string;
   summary: string;
@@ -29,38 +48,42 @@ export default function SupportScreen() {
 
   const resources = [
     {
-      emoji: "📞",
+      Icon: PhoneCall,
       title: "National Crisis Helpline",
       subtitle: "iCall · 24/7 · Free",
       number: "9152987821",
-      color: "bg-critical-50 border-critical-100",
+      color: "bg-critical-50 border-critical-200/80",
+      iconCls: "bg-critical-100 text-critical-700",
     },
     {
-      emoji: "🌸",
+      Icon: Heart,
       title: "Women's Helpline",
       subtitle: "Ministry of WCD · 24/7",
       number: "181",
       color: "bg-navy-50 border-navy-100",
+      iconCls: "bg-navy-100 text-navy-700",
     },
     {
-      emoji: "🆘",
+      Icon: ShieldAlert,
       title: "Police Emergency",
       subtitle: "If you are in immediate danger",
       number: "112",
-      color: "bg-critical-50 border-critical-100",
+      color: "bg-critical-50 border-critical-200/80",
+      iconCls: "bg-critical-100 text-critical-700",
     },
     {
-      emoji: "⚖️",
+      Icon: Scale,
       title: "Legal Aid Helpline",
       subtitle: "NALSA · Free Legal Aid",
       number: "15100",
-      color: "bg-safe-50 border-safe-100",
+      color: "bg-safe-50 border-safe-200/80",
+      iconCls: "bg-safe-100 text-safe-700",
     },
   ];
 
   const articles: SupportArticle[] = [
     {
-      emoji: "🧘",
+      Icon: Wind,
       title: "Simple Breathing Exercises",
       time: "3 min read",
       summary: "Slowing your exhale activates your body's natural calming response during acute stress or panic.",
@@ -72,7 +95,7 @@ export default function SupportScreen() {
       hasBreathingCta: true,
     },
     {
-      emoji: "😴",
+      Icon: Moon,
       title: "Improving Sleep During Stressful Times",
       time: "5 min read",
       summary: "Court dates and uncertainty often disrupt sleep. Small evening routines can help your nervous system wind down.",
@@ -83,7 +106,7 @@ export default function SupportScreen() {
       ],
     },
     {
-      emoji: "🤝",
+      Icon: Users,
       title: "Talking to Someone You Trust",
       time: "4 min read",
       summary: "You do not have to share every legal detail to ask someone for support and companionship.",
@@ -94,7 +117,7 @@ export default function SupportScreen() {
       ],
     },
     {
-      emoji: "⚖️",
+      Icon: Scale,
       title: "Understanding Your Legal Rights",
       time: "6 min read",
       summary: "Knowing what to expect before a hearing reduces fear of the unknown and helps you feel prepared.",
@@ -105,7 +128,7 @@ export default function SupportScreen() {
       ],
     },
     {
-      emoji: "💪",
+      Icon: Sparkles,
       title: "Building Resilience Day by Day",
       time: "4 min read",
       summary: "Recovery is not linear. Small daily check-ins help notice patterns early and celebrate steady steps.",
@@ -121,24 +144,24 @@ export default function SupportScreen() {
     <div className="flex flex-col gap-4 pb-6">
       {/* Header */}
       <div className="px-5 pt-5">
-        <h1 className="text-2xl font-bold font-display text-navy-900">Support & Help</h1>
-        <p className="text-sm text-slate-500 mt-1">You are not alone. Help is always available.</p>
+        <h1 className="text-2xl font-bold font-display text-navy-950">Support &amp; Help</h1>
+        <p className="text-sm text-slate-600 mt-1">You are not alone. Help is always available.</p>
       </div>
 
       {/* Emergency CTA */}
       <div className="px-5">
         <button
           onClick={() => setShowEmergency(true)}
-          className="w-full bg-critical-600 hover:bg-critical-700 text-white rounded-2xl p-5 flex items-center gap-4 transition-smooth shadow-lg shadow-critical-200/50"
+          className="w-full bg-critical-600 hover:bg-critical-700 text-white rounded-2xl p-4 flex items-center gap-3.5 transition-smooth shadow-lg shadow-critical-600/20 cursor-pointer"
         >
-          <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center text-2xl shrink-0">
-            🆘
+          <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center shrink-0">
+            <PhoneCall className="w-5 h-5 text-white" />
           </div>
           <div className="text-left">
-            <p className="text-lg font-bold font-display">Emergency Help</p>
-            <p className="text-sm text-critical-100">Tap if you need immediate assistance</p>
+            <p className="text-base font-bold font-display">Emergency Help</p>
+            <p className="text-xs text-rose-100">Tap if you need immediate assistance</p>
           </div>
-          <span className="ml-auto text-2xl">→</span>
+          <ArrowRight className="w-5 h-5 ml-auto" />
         </button>
       </div>
 
@@ -146,12 +169,12 @@ export default function SupportScreen() {
       <div className="px-5">
         <Card padding="md" className="bg-safe-50 border-safe-200">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-11 h-11 bg-safe-100 rounded-xl flex items-center justify-center text-2xl shrink-0">
-              🌿
+            <div className="w-10 h-10 bg-safe-100 text-safe-700 rounded-xl flex items-center justify-center shrink-0">
+              <Wind className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-sm font-bold font-display text-navy-900">Calming &amp; Grounding Toolkit</p>
-              <p className="text-xs text-slate-600">Guided breathing timer &amp; 5-4-3-2-1 sensory grounding</p>
+              <p className="text-sm font-bold font-display text-navy-950">Calming &amp; Grounding Toolkit</p>
+              <p className="text-xs text-slate-600">Guided breathing timer &amp; 5-4-3-2-1 grounding</p>
             </div>
           </div>
           <div className="flex gap-2">
@@ -164,7 +187,8 @@ export default function SupportScreen() {
                 setShowToolkit(true);
               }}
             >
-              🌬️ Breathing Timer
+              <Wind className="w-3.5 h-3.5" />
+              Breathing
             </Button>
             <Button
               variant="outline"
@@ -175,7 +199,8 @@ export default function SupportScreen() {
                 setShowToolkit(true);
               }}
             >
-              ✋ 5-4-3-2-1 Grounding
+              <Hand className="w-3.5 h-3.5" />
+              5-4-3-2-1
             </Button>
           </div>
         </Card>
@@ -183,32 +208,34 @@ export default function SupportScreen() {
 
       {/* Personal Safety Plan */}
       <div className="px-5">
-        <Card padding="md" className="bg-white border-slate-200" hoverable onClick={() => setShowSafetyPlan(true)}>
+        <Card padding="md" className="bg-white border-slate-200/80" hoverable onClick={() => setShowSafetyPlan(true)}>
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 bg-navy-50 rounded-xl flex items-center justify-center text-2xl shrink-0">
-                🛡️
+              <div className="w-10 h-10 bg-navy-50 text-navy-700 rounded-xl flex items-center justify-center shrink-0">
+                <Shield className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-sm font-bold font-display text-navy-900">Personal Safety Plan</p>
-                <p className="text-xs text-slate-500">Trusted contact, safe place &amp; quick call shortcut</p>
+                <p className="text-sm font-bold font-display text-navy-950">Personal Safety Plan</p>
+                <p className="text-xs text-slate-600">Trusted contact, safe place &amp; quick call</p>
               </div>
             </div>
-            <span className="text-xs font-bold text-navy-700 bg-navy-50 px-3 py-1.5 rounded-xl">Open →</span>
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-navy-700 bg-navy-50 px-3 py-1.5 rounded-xl shrink-0">
+              Open <ArrowRight className="w-3 h-3" />
+            </span>
           </div>
         </Card>
       </div>
 
       {/* Counsellor card */}
       <div className="px-5">
-        <Card padding="md" className="bg-navy-50 border-navy-100">
+        <Card padding="md" className="bg-navy-50/70 border-navy-100">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-12 h-12 bg-navy-700 rounded-xl flex items-center justify-center text-white font-bold font-display text-lg">
+            <div className="w-12 h-12 bg-navy-700 rounded-xl flex items-center justify-center text-white font-bold font-display text-base">
               MI
             </div>
             <div>
-              <p className="text-sm font-bold font-display text-navy-900">Dr. Meera Iyer</p>
-              <p className="text-xs text-slate-500">Your Assigned Counsellor</p>
+              <p className="text-sm font-bold font-display text-navy-950">Dr. Meera Iyer</p>
+              <p className="text-xs text-slate-600">Your Assigned Counsellor</p>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="w-2 h-2 rounded-full bg-safe-500" />
                 <span className="text-xs text-safe-700 font-semibold">Available today</span>
@@ -226,7 +253,8 @@ export default function SupportScreen() {
                 setShowContact(true);
               }}
             >
-              📞 Call Now
+              <PhoneCall className="w-4 h-4" />
+              Call Now
             </Button>
             <Button
               variant="secondary"
@@ -238,10 +266,11 @@ export default function SupportScreen() {
                 setShowContact(true);
               }}
             >
-              💬 Message
+              <MessageSquare className="w-4 h-4" />
+              Message
             </Button>
           </div>
-          <p className="text-xs text-slate-400 mt-2 text-center">
+          <p className="text-xs text-slate-500 mt-2.5 text-center">
             Next scheduled session: Fri, Sep 6 at 11:00 AM
           </p>
         </Card>
@@ -251,21 +280,23 @@ export default function SupportScreen() {
       <div className="px-5">
         <SectionHeader title="Crisis Resources" subtitle="Free and confidential helplines" />
         <div className="space-y-2">
-          {resources.map((r) => (
-            <Card key={r.number} padding="md" className={r.color} hoverable>
+          {resources.map(({ Icon, title, subtitle, number, color, iconCls }) => (
+            <Card key={number} padding="md" className={color} hoverable>
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl">{r.emoji}</span>
+                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${iconCls}`}>
+                    <Icon className="w-4 h-4" />
+                  </div>
                   <div>
-                    <p className="text-sm font-semibold text-navy-900 font-display">{r.title}</p>
-                    <p className="text-xs text-slate-500">{r.subtitle}</p>
+                    <p className="text-sm font-semibold text-navy-950 font-display">{title}</p>
+                    <p className="text-xs text-slate-600">{subtitle}</p>
                   </div>
                 </div>
                 <a
-                  href={`tel:${r.number}`}
-                  className="shrink-0 font-mono-data text-sm font-bold text-navy-700 bg-white px-3 py-1.5 rounded-xl border border-navy-100 hover:bg-navy-700 hover:text-white transition-smooth"
+                  href={`tel:${number}`}
+                  className="shrink-0 font-mono-data text-xs font-bold text-navy-800 bg-white px-3 py-1.5 rounded-xl border border-navy-200 hover:bg-navy-700 hover:text-white transition-smooth"
                 >
-                  {r.number}
+                  {number}
                 </a>
               </div>
             </Card>
@@ -275,35 +306,40 @@ export default function SupportScreen() {
 
       {/* Self-help */}
       <div className="px-5">
-        <SectionHeader title="Self-care Resources" subtitle="Articles and exercises to help you" />
+        <SectionHeader title="Self-care Resources" subtitle="Guides and coping exercises" />
         <div className="space-y-2">
-          {articles.map((a) => (
-            <Card key={a.title} padding="md" hoverable onClick={() => setActiveArticle(a)} className="hover:bg-slate-50">
-              <div className="flex items-center gap-3">
-                <span className="text-xl">{a.emoji}</span>
-                <div className="flex-1">
-                  <p className="text-sm font-semibold text-navy-900 font-display">{a.title}</p>
-                  <p className="text-xs text-slate-400">{a.time}</p>
+          {articles.map((a) => {
+            const Icon = a.Icon;
+            return (
+              <Card key={a.title} padding="md" hoverable onClick={() => setActiveArticle(a)}>
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-slate-100 text-navy-700 flex items-center justify-center shrink-0">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-navy-950 font-display truncate">{a.title}</p>
+                    <p className="text-xs text-slate-500">{a.time}</p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
                 </div>
-                <span className="text-slate-300 text-lg">→</span>
-              </div>
-            </Card>
-          ))}
+              </Card>
+            );
+          })}
         </div>
       </div>
 
       {/* Case info */}
       <div className="px-5">
-        <Card padding="md" className="border-slate-100 bg-slate-50">
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Your Case</p>
+        <Card padding="md" className="border-slate-200/80 bg-white">
+          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">Your Case</p>
           <div className="space-y-2">
             <div className="flex justify-between">
               <span className="text-xs text-slate-500">Case Number</span>
-              <span className="text-xs font-mono-data font-semibold text-navy-700">MH-2026-0041</span>
+              <span className="text-xs font-mono-data font-semibold text-navy-800">MH-2026-0041</span>
             </div>
             <div className="flex justify-between">
               <span className="text-xs text-slate-500">Court</span>
-              <span className="text-xs font-semibold text-navy-900">Family Court, Mumbai</span>
+              <span className="text-xs font-semibold text-navy-950">Family Court, Mumbai</span>
             </div>
             <div className="flex justify-between">
               <span className="text-xs text-slate-500">Next Hearing</span>
@@ -313,9 +349,10 @@ export default function SupportScreen() {
           <button
             type="button"
             onClick={() => setShowCaseSummary(true)}
-            className="text-xs text-navy-700 font-semibold mt-3 hover:underline"
+            className="inline-flex items-center gap-1 text-xs text-navy-700 font-semibold mt-3 hover:underline cursor-pointer"
           >
-            View full case details →
+            <span>View full case details</span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </Card>
       </div>
@@ -324,11 +361,13 @@ export default function SupportScreen() {
       <div className="px-5">
         <Card padding="md" className="bg-navy-950 border-0 text-white">
           <div className="flex items-start gap-3">
-            <span className="text-xl mt-0.5">🔐</span>
+            <div className="w-9 h-9 rounded-xl bg-white/10 text-safe-400 flex items-center justify-center shrink-0">
+              <Lock className="w-4 h-4" />
+            </div>
             <div>
               <p className="text-sm font-bold font-display mb-1">Your Privacy is Protected</p>
-              <p className="text-xs text-navy-300 leading-relaxed">
-                All your check-in data, voice recordings, and personal information are encrypted and stored securely. Only your assigned counsellor can access your records. Your data is never sold or shared without your explicit consent.
+              <p className="text-xs text-slate-300 leading-relaxed">
+                Your check-ins and personal details are encrypted. Only your assigned counsellor can view your summaries, and nothing is shared without explicit consent.
               </p>
             </div>
           </div>
@@ -336,25 +375,33 @@ export default function SupportScreen() {
       </div>
 
       {/* Emergency Modal */}
-      <Modal open={showEmergency} onClose={() => setShowEmergency(false)} title="🆘 Emergency Help">
+      <Modal open={showEmergency} onClose={() => setShowEmergency(false)} title="Emergency Help">
         <div className="space-y-3">
           <Card padding="md" className="bg-critical-50 border-critical-200">
-            <p className="text-sm font-semibold text-critical-800 mb-1">If you are in immediate danger:</p>
+            <p className="text-sm font-semibold text-critical-700 mb-1.5">If you are in immediate danger:</p>
             <a href="tel:112" className="flex items-center justify-between">
               <span className="text-base font-bold text-critical-700">Police Emergency</span>
-              <span className="font-mono-data text-xl font-bold text-critical-700 bg-critical-100 px-3 py-1.5 rounded-xl">112</span>
+              <span className="font-mono-data text-xl font-bold text-critical-700 bg-critical-100 px-3 py-1 rounded-xl">
+                112
+              </span>
             </a>
           </Card>
-          {resources.map((r) => (
-            <a key={r.number} href={`tel:${r.number}`} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-slate-100 transition-smooth">
-              <div className="flex items-center gap-2">
-                <span className="text-lg">{r.emoji}</span>
+          {resources.map(({ Icon, title, subtitle, number, iconCls }) => (
+            <a
+              key={number}
+              href={`tel:${number}`}
+              className="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-slate-100 transition-smooth"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${iconCls}`}>
+                  <Icon className="w-4 h-4" />
+                </div>
                 <div>
-                  <p className="text-sm font-semibold text-navy-900">{r.title}</p>
-                  <p className="text-xs text-slate-500">{r.subtitle}</p>
+                  <p className="text-sm font-semibold text-navy-950">{title}</p>
+                  <p className="text-xs text-slate-500">{subtitle}</p>
                 </div>
               </div>
-              <span className="font-mono-data text-sm font-bold text-navy-700">{r.number}</span>
+              <span className="font-mono-data text-sm font-bold text-navy-800">{number}</span>
             </a>
           ))}
           <Button variant="outline" fullWidth size="md" onClick={() => setShowEmergency(false)}>
@@ -375,16 +422,19 @@ export default function SupportScreen() {
       >
         <div className="space-y-4">
           <div className="flex items-center gap-3 p-4 bg-navy-50 rounded-xl">
-            <div className="w-12 h-12 bg-navy-700 rounded-xl flex items-center justify-center text-white font-bold">MI</div>
+            <div className="w-12 h-12 bg-navy-700 rounded-xl flex items-center justify-center text-white font-bold font-display">
+              MI
+            </div>
             <div>
-              <p className="font-bold font-display text-navy-900">Dr. Meera Iyer</p>
-              <p className="text-xs text-slate-500">Clinical Psychologist · Mumbai</p>
+              <p className="font-bold font-display text-navy-950">Dr. Meera Iyer</p>
+              <p className="text-xs text-slate-600">Clinical Psychologist · Mumbai</p>
             </div>
           </div>
 
           {contactConfirmation && (
-            <div className="p-3 rounded-xl bg-safe-50 border border-safe-200 text-xs font-semibold text-safe-800">
-              ✅ {contactConfirmation}
+            <div className="flex items-center gap-2 p-3 rounded-xl bg-safe-50 border border-safe-200 text-xs font-semibold text-safe-700">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{contactConfirmation}</span>
             </div>
           )}
 
@@ -392,11 +442,14 @@ export default function SupportScreen() {
             <>
               <p className="text-sm text-slate-600">Choose how you would like to reach out:</p>
               <div className="space-y-2">
-                <a href="tel:+912212345678" className="flex items-center gap-3 p-3 bg-safe-50 rounded-xl hover:bg-safe-100 transition-smooth">
-                  <span className="text-xl">📞</span>
+                <a
+                  href="tel:+912212345678"
+                  className="flex items-center gap-3 p-3 bg-safe-50 border border-safe-200/70 rounded-xl hover:bg-safe-100/70 transition-smooth"
+                >
+                  <PhoneCall className="w-5 h-5 text-safe-700 shrink-0" />
                   <div>
-                    <p className="text-sm font-semibold text-navy-900">Call Directly</p>
-                    <p className="text-xs text-slate-500">Mon–Fri, 9 AM – 6 PM</p>
+                    <p className="text-sm font-semibold text-navy-950">Call Directly</p>
+                    <p className="text-xs text-slate-600">Mon–Fri, 9 AM – 6 PM</p>
                   </div>
                 </a>
                 <button
@@ -405,12 +458,12 @@ export default function SupportScreen() {
                     setContactConfirmation(null);
                     setContactAction("message");
                   }}
-                  className="w-full flex items-center gap-3 p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition-smooth text-left"
+                  className="w-full flex items-center gap-3 p-3 bg-slate-50 border border-slate-200/70 rounded-xl hover:bg-slate-100 transition-smooth text-left cursor-pointer"
                 >
-                  <span className="text-xl">💬</span>
+                  <MessageSquare className="w-5 h-5 text-navy-700 shrink-0" />
                   <div>
-                    <p className="text-sm font-semibold text-navy-900">Send a Message</p>
-                    <p className="text-xs text-slate-500">Response within 2 hours</p>
+                    <p className="text-sm font-semibold text-navy-950">Send a Message</p>
+                    <p className="text-xs text-slate-600">Response within 2 hours</p>
                   </div>
                 </button>
                 <button
@@ -419,12 +472,12 @@ export default function SupportScreen() {
                     setContactConfirmation(null);
                     setContactAction("book");
                   }}
-                  className="w-full flex items-center gap-3 p-3 bg-slate-50 rounded-xl hover:bg-slate-100 transition-smooth text-left"
+                  className="w-full flex items-center gap-3 p-3 bg-slate-50 border border-slate-200/70 rounded-xl hover:bg-slate-100 transition-smooth text-left cursor-pointer"
                 >
-                  <span className="text-xl">📅</span>
+                  <Calendar className="w-5 h-5 text-navy-700 shrink-0" />
                   <div>
-                    <p className="text-sm font-semibold text-navy-900">Book a Session</p>
-                    <p className="text-xs text-slate-500">Next available: Sep 6, 11:00 AM</p>
+                    <p className="text-sm font-semibold text-navy-950">Book a Session</p>
+                    <p className="text-xs text-slate-600">Next available: Sep 6, 11:00 AM</p>
                   </div>
                 </button>
               </div>
@@ -442,7 +495,9 @@ export default function SupportScreen() {
               }}
               className="space-y-3"
             >
-              <label className="block text-xs font-semibold text-slate-600">Message to Dr. Meera Iyer</label>
+              <label className="block text-xs font-semibold text-slate-600">
+                Message to Dr. Meera Iyer
+              </label>
               <textarea
                 rows={3}
                 required
@@ -471,9 +526,9 @@ export default function SupportScreen() {
                     key={slot}
                     type="button"
                     onClick={() => setSelectedSessionSlot(slot)}
-                    className={`p-3 rounded-xl border text-left text-xs font-bold transition-smooth ${
+                    className={`p-3 rounded-xl border text-left text-xs font-bold transition-smooth cursor-pointer ${
                       selectedSessionSlot === slot
-                        ? "border-navy-600 bg-navy-50 text-navy-900"
+                        ? "border-navy-600 bg-navy-50 text-navy-950"
                         : "border-slate-200 text-slate-700 hover:bg-slate-50"
                     }`}
                   >
@@ -501,7 +556,9 @@ export default function SupportScreen() {
             </div>
           )}
 
-          <Button variant="outline" fullWidth onClick={() => setShowContact(false)}>Close</Button>
+          <Button variant="outline" fullWidth onClick={() => setShowContact(false)}>
+            Close
+          </Button>
         </div>
       </Modal>
 
@@ -511,21 +568,18 @@ export default function SupportScreen() {
         initialTab={toolkitTab}
       />
 
-      <SafetyPlanModal
-        open={showSafetyPlan}
-        onClose={() => setShowSafetyPlan(false)}
-      />
+      <SafetyPlanModal open={showSafetyPlan} onClose={() => setShowSafetyPlan(false)} />
 
       {/* Article Reader Modal */}
       <Modal
         open={!!activeArticle}
         onClose={() => setActiveArticle(null)}
-        title={activeArticle ? `${activeArticle.emoji} ${activeArticle.title}` : "Self-care Guide"}
+        title={activeArticle ? activeArticle.title : "Self-care Guide"}
         maxWidth="max-w-md"
       >
         {activeArticle && (
           <div className="space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               {activeArticle.time}
             </p>
             <p className="text-sm text-slate-700 leading-relaxed">{activeArticle.summary}</p>
@@ -549,7 +603,8 @@ export default function SupportScreen() {
                   setShowToolkit(true);
                 }}
               >
-                🌬️ Launch Guided Breathing Timer
+                <Wind className="w-4 h-4" />
+                Launch Guided Breathing Timer
               </Button>
             )}
             <Button variant="outline" fullWidth onClick={() => setActiveArticle(null)}>
@@ -563,22 +618,22 @@ export default function SupportScreen() {
       <Modal
         open={showCaseSummary}
         onClose={() => setShowCaseSummary(false)}
-        title="⚖️ Your Case Details"
+        title="Your Case Details"
         maxWidth="max-w-md"
       >
         <div className="space-y-3">
           <Card padding="md" className="bg-slate-50 border-slate-200 space-y-2">
             <div className="flex justify-between text-xs">
               <span className="text-slate-500">Case Number</span>
-              <span className="font-mono-data font-bold text-navy-900">MH-2026-0041</span>
+              <span className="font-mono-data font-bold text-navy-950">MH-2026-0041</span>
             </div>
             <div className="flex justify-between text-xs">
               <span className="text-slate-500">Case Category</span>
-              <span className="font-semibold text-navy-900">Domestic Violence Support</span>
+              <span className="font-semibold text-navy-950">Domestic Violence Support</span>
             </div>
             <div className="flex justify-between text-xs">
               <span className="text-slate-500">Court</span>
-              <span className="font-semibold text-navy-900">Family Court, Mumbai</span>
+              <span className="font-semibold text-navy-950">Family Court, Mumbai</span>
             </div>
             <div className="flex justify-between text-xs">
               <span className="text-slate-500">Next Hearing</span>
@@ -586,10 +641,10 @@ export default function SupportScreen() {
             </div>
             <div className="flex justify-between text-xs">
               <span className="text-slate-500">Assigned Counsellor</span>
-              <span className="font-semibold text-navy-900">Dr. Meera Iyer</span>
+              <span className="font-semibold text-navy-950">Dr. Meera Iyer</span>
             </div>
           </Card>
-          <p className="text-xs text-slate-500 leading-relaxed">
+          <p className="text-xs text-slate-600 leading-relaxed">
             Pre-hearing check-ins and counsellor outreach are automatically coordinated before upcoming court dates.
           </p>
           <Button variant="primary" fullWidth onClick={() => setShowCaseSummary(false)}>
