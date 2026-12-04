@@ -94,6 +94,11 @@ export const usersService = {
     return res.data;
   },
 
+  async signInWithGoogle(credential: string): Promise<CitizenAuthResponse & { is_new: boolean }> {
+    const res = await apiClient.post('/users/auth/google', { credential });
+    return res.data;
+  },
+
   async requestOtp(email: string, purpose: OtpPurpose): Promise<{ dev_code?: string; resend_in?: number }> {
     const res = await apiClient.post('/users/auth/request-otp', { email, purpose });
     return res.data;

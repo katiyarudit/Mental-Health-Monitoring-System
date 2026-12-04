@@ -30,6 +30,8 @@ export interface IUser extends Document {
   consentDate?: Date | null;
   /** false = signed up but has not confirmed the email code yet. Undefined on legacy accounts (treated as verified). */
   emailVerified?: boolean;
+  /** Google account "sub" when the person signs in with Google. */
+  googleId?: string;
   profile?: IUserProfile;
   onboardingCompleted?: boolean;
   createdAt: Date;
@@ -49,6 +51,7 @@ const UserSchema = new Schema<IUser>(
     consentGiven: { type: Boolean, default: false },
     consentDate: { type: Date, default: null },
     emailVerified: { type: Boolean },
+    googleId: { type: String, unique: true, sparse: true },
     profile: { type: Schema.Types.Mixed, default: undefined },
     onboardingCompleted: { type: Boolean },
   },

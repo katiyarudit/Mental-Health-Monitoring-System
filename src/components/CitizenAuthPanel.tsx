@@ -16,6 +16,7 @@ import {
   User,
 } from "lucide-react";
 import { Button } from "./ds";
+import GoogleSignInButton, { googleSignInEnabled } from "./GoogleSignInButton";
 import {
   usersService,
   isVerificationPending,
@@ -146,10 +147,10 @@ export default function CitizenAuthPanel({ onAuthenticated }: { onAuthenticated:
     setMode("verify");
   };
 
-  const finish = async (res: CitizenAuthResponse) => {
+  const finish = async (res: CitizenAuthResponse, isNew = isNewSignup) => {
     saveCitizenSession(res);
     let user = res.user;
-    if (isNewSignup) {
+    if (isNew) {
       if (!user.consent_given) {
         await usersService.submitConsent(user.id).catch(() => {});
         user = { ...user, consent_given: true };
@@ -173,6 +174,29 @@ export default function CitizenAuthPanel({ onAuthenticated }: { onAuthenticated:
       setLoading(false);
     }
   };
+
+  const google = (credential: string) =>
+    run(async () => {
+      const res = await usersService.signInWithGoogle(credential);
+      await finish(res, res.is_new);
+    }, "Google sign-in failed. Please try again or use email.");
+
+  const googleBlock = (m: "signin" | "signup") => (
+    <div className="space-y-2">
+      <GoogleSignInButton mode={m} onCredential={google} disabled={loading} />
+      {googleSignInEnabled && (
+      <p className="text-[11px] text-slate-500 text-center leading-relaxed">
+        New with Google? By continuing you agree your check-ins are shared only with your assigned counsellor.
+      </p>
+      )}
+    </div>
+  );
+
+  const divider = (label: string) => (
+    <div className="flex items-center gap-3 text-[11px] text-slate-400 uppercase tracking-wider font-semibold">
+      <span className="h-px flex-1 bg-slate-200" /> {label} <span className="h-px flex-1 bg-slate-200" />
+    </div>
+  );
 
   const submitLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -385,6 +409,8 @@ export default function CitizenAuthPanel({ onAuthenticated }: { onAuthenticated:
           </button>
         </div>
         {errorBox}
+        {googleBlock("signup")}
+        {divider("or sign up with email")}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label htmlFor="reg-name" className={labelCls}>Name or alias</label>
@@ -485,9 +511,8 @@ export default function CitizenAuthPanel({ onAuthenticated }: { onAuthenticated:
       <Button type="submit" variant="primary" size="lg" fullWidth loading={loading}>
         Sign in {!loading && <ArrowRight className="w-4 h-4" />}
       </Button>
-      <div className="flex items-center gap-3 text-[11px] text-slate-400 uppercase tracking-wider font-semibold">
-        <span className="h-px flex-1 bg-slate-200" /> or <span className="h-px flex-1 bg-slate-200" />
-      </div>
+      {divider("or")}
+      {googleBlock("signin")}
       <button
         type="button"
         onClick={() => go("code-login")}
