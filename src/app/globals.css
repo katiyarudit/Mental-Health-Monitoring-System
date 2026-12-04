@@ -1,0 +1,321 @@
+@import 'tailwindcss';
+
+@theme {
+  /* MindSafe — calm, warm, trustworthy.
+     "navy" keeps its token name so every screen re-skins, but now holds a deep-teal ramp.
+     "slate" is remapped to warm stone neutrals so greys feel soft rather than clinical. */
+  --font-sans: 'Figtree', 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Figtree', 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --color-navy-50: #EEF6F3;
+  --color-navy-100: #DAECE6;
+  --color-navy-200: #B6D8CD;
+  --color-navy-300: #8DC0B0;
+  --color-navy-400: #5FA391;
+  --color-navy-500: #3E8875;
+  --color-navy-600: #2E705F;
+  --color-navy-700: #245B4E;
+  --color-navy-800: #1C4840;
+  --color-navy-900: #163A34;
+  --color-navy-950: #0E2622;
+
+  --color-slate-50: #FAF8F4;
+  --color-slate-100: #F2EEE7;
+  --color-slate-200: #E6E1D6;
+  --color-slate-300: #D3CDC0;
+  --color-slate-400: #A39D92;
+  --color-slate-500: #75807D;
+  --color-slate-600: #56625F;
+  --color-slate-700: #3F4A47;
+  --color-slate-800: #2A3431;
+  --color-slate-900: #1A2422;
+  --color-slate-950: #0F1715;
+
+  --color-safe-50: #F0F8F1;
+  --color-safe-100: #DCEFDF;
+  --color-safe-200: #BCE0C2;
+  --color-safe-300: #96CFA1;
+  --color-safe-400: #6CBF7C;
+  --color-safe-500: #46A35B;
+  --color-safe-600: #378A4A;
+  --color-safe-700: #2B6E3B;
+
+  --color-risk-50: #FDF7EC;
+  --color-risk-100: #FAEBCF;
+  --color-risk-200: #F3D49A;
+  --color-risk-300: #EDBD66;
+  --color-risk-400: #E6AD48;
+  --color-risk-500: #E0A030;
+  --color-risk-600: #C2831B;
+  --color-risk-700: #9A6512;
+
+  --color-critical-50: #FDF1EF;
+  --color-critical-100: #FADFDA;
+  --color-critical-200: #F3BCB2;
+  --color-critical-300: #EC9A8C;
+  --color-critical-400: #E67C6B;
+  --color-critical-500: #E0604E;
+  --color-critical-600: #C9473A;
+  --color-critical-700: #A3362B;
+
+  --color-calm-50: #F3F1FA;
+  --color-calm-100: #E6E2F5;
+  --color-calm-200: #D0C9EC;
+  --color-calm-300: #B3A9DE;
+  --color-calm-400: #978BD1;
+  --color-calm-500: #7B6FC4;
+  --color-calm-600: #6457AE;
+  --color-calm-700: #504590;
+  --color-calm-800: #3E3671;
+  --color-calm-900: #2E2854;
+
+  --color-ink: #1A2422;
+  --color-line: #E6E1D6;
+  --color-surface: #F7F4EE;
+  --color-surface-2: #EFEBE2;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: var(--font-body);
+  background-color: #F7F4EE;
+  color: #1A2422;
+  -webkit-font-smoothing: antialiased;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #D3CDC0 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #D3CDC0;
+  border-radius: 9999px;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: inherit;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-data {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.bg-hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* ─── High-contrast text helpers ─────────────────────────────────────
+   Use these classes when Tailwind navy-* palette colours are too dim.
+   Especially important for text on dark (navy-900/950) backgrounds.
+──────────────────────────────────────────────────────────────────── */
+
+/* Primary body text on dark bg — pure white */
+.text-on-dark {
+  color: #FFFFFF;
+}
+
+/* Secondary / supporting text on dark bg — warm off-white, clearly legible */
+.text-on-dark-secondary {
+  color: #CBD5E1; /* slate-300 — replaces dim navy-300/400 */
+}
+
+/* Muted / caption text on dark bg — still passes WCAG AA */
+.text-on-dark-muted {
+  color: #94A3B8; /* slate-400 — replaces invisible navy-500/600 */
+}
+
+/* Primary text on light bg */
+.text-on-light {
+  color: #0A1628;
+}
+
+/* Secondary text on light bg */
+.text-on-light-secondary {
+  color: #334155; /* slate-700 */
+}
+
+/* Muted text on light bg — still WCAG AA compliant */
+.text-on-light-muted {
+  color: #64748B; /* slate-500 */
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.12); opacity: 0.4; }
+  100% { transform: scale(1); opacity: 0.8; }
+}
+
+@keyframes wave {
+  0%, 100% { height: 8px; }
+  50% { height: 28px; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2s ease-in-out infinite;
+}
+
+.animate-wave-1 { animation: wave 0.9s ease-in-out infinite; }
+.animate-wave-2 { animation: wave 0.9s ease-in-out infinite 0.15s; }
+.animate-wave-3 { animation: wave 0.9s ease-in-out infinite 0.3s; }
+.animate-wave-4 { animation: wave 0.9s ease-in-out infinite 0.45s; }
+.animate-wave-5 { animation: wave 0.9s ease-in-out infinite 0.6s; }
+
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out both;
+}
+
+.transition-smooth {
+  transition: all 0.2s ease;
+}
+
+:focus-visible {
+  outline: 2px solid #2E705F;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+@keyframes soft-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-12px) scale(1.03); }
+}
+.animate-soft-float { animation: soft-float 9s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ─── Polish layer ───────────────────────────────────────────────
+   1. Fraunces (serif) is for large headings only; small text, labels and
+      buttons use Figtree so the UI reads clean and professional.
+   2. One easing curve and a few gentle entrance animations everywhere.
+──────────────────────────────────────────────────────────────── */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-feature-settings: "ss01", "cv11";
+}
+
+.font-display:is(.text-xs, .text-sm, .text-base, .text-\[10px\], .text-\[11px\], .text-\[13px\], .text-\[15px\]),
+:is(h1, h2, h3, h4, h5, h6):is(.text-xs, .text-sm, .text-base),
+button.font-display,
+button .font-display:not(:is(.text-lg, .text-xl, .text-2xl, .text-3xl)) {
+  font-family: var(--font-body);
+  letter-spacing: -0.005em;
+}
+
+.font-display:is(.font-bold, .font-extrabold),
+:is(h1, h2, h3):is(.font-bold, .font-extrabold) {
+  font-weight: 600;
+}
+
+.tabular-nums,
+.font-mono-data {
+  font-variant-numeric: tabular-nums;
+}
+
+.transition-smooth {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-out);
+}
+
+button,
+a,
+[role="button"] {
+  transition-timing-function: var(--ease-out);
+}
+
+button:not(:disabled):active,
+a:active {
+  transform: scale(0.985);
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sheet-up {
+  from { opacity: 0.6; transform: translateY(100%); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+.animate-page-in { animation: page-in 0.42s var(--ease-out) backwards; }
+.animate-backdrop-in { animation: backdrop-in 0.25s ease-out both; }
+.animate-sheet-up { animation: sheet-up 0.42s var(--ease-out) both; }
+.animate-pop-in { animation: pop-in 0.32s var(--ease-out) both; }
+.animate-fade-in { animation: page-in 0.36s var(--ease-out) backwards; }
+
+/* Children of a page rise in one after another. */
+.stagger > * { animation: page-in 0.5s var(--ease-out) backwards; }
+.stagger > *:nth-child(2) { animation-delay: 40ms; }
+.stagger > *:nth-child(3) { animation-delay: 80ms; }
+.stagger > *:nth-child(4) { animation-delay: 120ms; }
+.stagger > *:nth-child(5) { animation-delay: 160ms; }
+.stagger > *:nth-child(n + 6) { animation-delay: 200ms; }
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #F2EEE7 25%, #FAF8F4 50%, #F2EEE7 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.pt-safe { padding-top: env(safe-area-inset-top); }
+
+.shadow-soft {
+  box-shadow: 0 1px 2px rgba(26, 36, 34, 0.04), 0 4px 16px -6px rgba(26, 36, 34, 0.08);
+}
+.shadow-lift {
+  box-shadow: 0 2px 4px rgba(26, 36, 34, 0.04), 0 16px 32px -12px rgba(26, 36, 34, 0.18);
+}
