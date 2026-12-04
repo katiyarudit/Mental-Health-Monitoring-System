@@ -145,7 +145,7 @@ export default function CounsellorLoginScreen({
                 },
               ].map(({ Icon, title, desc }) => (
                 <div key={title} className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0 text-blue-300">
+                  <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0 text-navy-300">
                     <Icon className="w-4 h-4" />
                   </div>
                   <div>

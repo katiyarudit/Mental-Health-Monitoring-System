@@ -121,10 +121,10 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
       counts[c.riskLevel] += 1;
     }
     return [
-      { name: "Stable", value: counts.stable, color: "#16A34A" },
-      { name: "Moderate", value: counts.moderate, color: "#D97706" },
-      { name: "High", value: counts.high, color: "#EA580C" },
-      { name: "Critical", value: counts.critical, color: "#E11D48" },
+      { name: "Stable", value: counts.stable, color: "#378A4A" },
+      { name: "Moderate", value: counts.moderate, color: "#C2831B" },
+      { name: "High", value: counts.high, color: "#D9703A" },
+      { name: "Critical", value: counts.critical, color: "#C9473A" },
     ];
   }, [filteredCases]);
 
@@ -459,20 +459,20 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
             />
             <ResponsiveContainer width="100%" height={210}>
               <BarChart data={weeklyCheckIns} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                <XAxis dataKey="day" tick={{ fontSize: 12, fill: "#64748B" }} tickLine={false} axisLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: "#64748B" }} tickLine={false} axisLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#F2EEE7" />
+                <XAxis dataKey="day" tick={{ fontSize: 12, fill: "#75807D" }} tickLine={false} axisLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: "#75807D" }} tickLine={false} axisLine={false} />
                 <Tooltip
                   contentStyle={{
                     fontSize: 12,
                     borderRadius: 12,
-                    border: "1px solid #E2E8F0",
+                    border: "1px solid #E6E1D6",
                     boxShadow: "0 8px 20px rgba(15,23,42,0.08)",
                   }}
                 />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="completed" name="Completed" fill="#16A34A" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="missed" name="Missed" fill="#FCA5A5" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="completed" name="Completed" fill="#378A4A" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="missed" name="Missed" fill="#F3BCB2" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </Card>
@@ -503,7 +503,7 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
                     contentStyle={{
                       fontSize: 12,
                       borderRadius: 10,
-                      border: "1px solid #E2E8F0",
+                      border: "1px solid #E6E1D6",
                       boxShadow: "0 6px 16px rgba(15,23,42,0.08)",
                     }}
                     formatter={(v, name) => [`${v ?? ""} cases`, String(name)]}
@@ -582,22 +582,22 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
                 {
                   label: "Counsellors on duty",
                   value: String(liveSummary?.counsellors_on_duty ?? 6),
-                  accent: "#3B5BDB",
+                  accent: "#3E8875",
                 },
                 {
                   label: "Active monitored cases",
                   value: String(liveSummary?.total_active_cases ?? cases.length),
-                  accent: "#16A34A",
+                  accent: "#378A4A",
                 },
                 {
                   label: "Avg response time",
                   value: liveSummary?.avg_response_time ?? "5m",
-                  accent: "#D97706",
+                  accent: "#C2831B",
                 },
                 {
                   label: "Cases improving",
                   value: String(liveSummary?.cases_improving ?? 1),
-                  accent: "#3B5BDB",
+                  accent: "#3E8875",
                 },
               ].map(({ label, value, accent }) => (
                 <div

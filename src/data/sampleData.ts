@@ -326,10 +326,10 @@ export const counsellorSessions: CheckInSession[] = [
 ];
 
 export const riskDistribution = [
-  { name: "Stable", value: 14, color: "#16A34A" },
-  { name: "Moderate", value: 23, color: "#D97706" },
-  { name: "High", value: 8, color: "#EA580C" },
-  { name: "Critical", value: 3, color: "#E11D48" },
+  { name: "Stable", value: 14, color: "#378A4A" },
+  { name: "Moderate", value: 23, color: "#C2831B" },
+  { name: "High", value: 8, color: "#D9703A" },
+  { name: "Critical", value: 3, color: "#C9473A" },
 ];
 
 export const weeklyCheckIns = [

@@ -333,7 +333,7 @@ export default function ActivitiesScreen({ onStartCheckIn }: ActivitiesScreenPro
                       cy={68}
                       r={r}
                       fill="none"
-                      stroke="#4ADE80"
+                      stroke="#6CBF7C"
                       strokeWidth={6}
                       strokeDasharray={circ}
                       strokeDashoffset={dashOffset}
@@ -393,7 +393,7 @@ export default function ActivitiesScreen({ onStartCheckIn }: ActivitiesScreenPro
               }
             />
             <div className="mb-4">
-              <ProgressBar value={taskPct} color="#16A34A" size="sm" />
+              <ProgressBar value={taskPct} color="#378A4A" size="sm" />
             </div>
 
             <div className="space-y-2.5">
@@ -494,7 +494,7 @@ export default function ActivitiesScreen({ onStartCheckIn }: ActivitiesScreenPro
                 </div>
                 <ProgressBar
                   value={(groundingDone.length / GROUNDING_STEPS.length) * 100}
-                  color="#16A34A"
+                  color="#378A4A"
                   size="sm"
                 />
                 <div className="space-y-2 pt-1">
@@ -610,7 +610,7 @@ export default function ActivitiesScreen({ onStartCheckIn }: ActivitiesScreenPro
           {/* Affirmation & Private Worry Release Pad */}
           <Card padding="lg" className="space-y-5">
             {/* Gentle Affirmation */}
-            <div className="p-4 rounded-2xl bg-gradient-to-br from-[#F4F7FF] to-safe-50/50 border border-navy-100">
+            <div className="p-4 rounded-2xl bg-gradient-to-br from-[#F7F4EE] to-safe-50/50 border border-navy-100">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-navy-700">
                   <Sparkles className="w-3.5 h-3.5 text-safe-600" />

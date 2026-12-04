@@ -1,60 +1,88 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-body: 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
+  /* MindSafe — calm, warm, trustworthy.
+     "navy" keeps its token name so every screen re-skins, but now holds a deep-teal ramp.
+     "slate" is remapped to warm stone neutrals so greys feel soft rather than clinical. */
+  --font-sans: 'Figtree', 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Figtree', 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  --color-navy-50: #EEF2FF;
-  --color-navy-100: #E0E7FF;
-  --color-navy-200: #C7D2FE;
-  --color-navy-300: #A5B4FC;
-  --color-navy-400: #818CF8;
-  --color-navy-500: #3B5BDB;
-  --color-navy-600: #2B4AC8;
-  --color-navy-700: #1E3A8A;
-  --color-navy-800: #1B3270;
-  --color-navy-900: #162660;
-  --color-navy-950: #0D1B45;
+  --color-navy-50: #EEF6F3;
+  --color-navy-100: #DAECE6;
+  --color-navy-200: #B6D8CD;
+  --color-navy-300: #8DC0B0;
+  --color-navy-400: #5FA391;
+  --color-navy-500: #3E8875;
+  --color-navy-600: #2E705F;
+  --color-navy-700: #245B4E;
+  --color-navy-800: #1C4840;
+  --color-navy-900: #163A34;
+  --color-navy-950: #0E2622;
 
-  --color-safe-50: #F0FDF4;
-  --color-safe-100: #DCFCE7;
-  --color-safe-200: #BBF7D0;
-  --color-safe-300: #86EFAC;
-  --color-safe-400: #4ADE80;
-  --color-safe-500: #22C55E;
-  --color-safe-600: #16A34A;
-  --color-safe-700: #15803D;
+  --color-slate-50: #FAF8F4;
+  --color-slate-100: #F2EEE7;
+  --color-slate-200: #E6E1D6;
+  --color-slate-300: #D3CDC0;
+  --color-slate-400: #A39D92;
+  --color-slate-500: #75807D;
+  --color-slate-600: #56625F;
+  --color-slate-700: #3F4A47;
+  --color-slate-800: #2A3431;
+  --color-slate-900: #1A2422;
+  --color-slate-950: #0F1715;
 
-  --color-risk-50: #FFFBEB;
-  --color-risk-100: #FEF3C7;
-  --color-risk-200: #FDE68A;
-  --color-risk-300: #FCD34D;
-  --color-risk-400: #FBBF24;
-  --color-risk-500: #F59E0B;
-  --color-risk-600: #D97706;
-  --color-risk-700: #B45309;
+  --color-safe-50: #F0F8F1;
+  --color-safe-100: #DCEFDF;
+  --color-safe-200: #BCE0C2;
+  --color-safe-300: #96CFA1;
+  --color-safe-400: #6CBF7C;
+  --color-safe-500: #46A35B;
+  --color-safe-600: #378A4A;
+  --color-safe-700: #2B6E3B;
 
-  --color-critical-50: #FFF1F2;
-  --color-critical-100: #FFE4E6;
-  --color-critical-200: #FECDD3;
-  --color-critical-300: #FDA4AF;
-  --color-critical-400: #FB7185;
-  --color-critical-500: #F43F5E;
-  --color-critical-600: #E11D48;
-  --color-critical-700: #BE123C;
+  --color-risk-50: #FDF7EC;
+  --color-risk-100: #FAEBCF;
+  --color-risk-200: #F3D49A;
+  --color-risk-300: #EDBD66;
+  --color-risk-400: #E6AD48;
+  --color-risk-500: #E0A030;
+  --color-risk-600: #C2831B;
+  --color-risk-700: #9A6512;
 
-  --color-surface: #F7F9FC;
-  --color-surface-2: #EEF2F7;
+  --color-critical-50: #FDF1EF;
+  --color-critical-100: #FADFDA;
+  --color-critical-200: #F3BCB2;
+  --color-critical-300: #EC9A8C;
+  --color-critical-400: #E67C6B;
+  --color-critical-500: #E0604E;
+  --color-critical-600: #C9473A;
+  --color-critical-700: #A3362B;
+
+  --color-calm-50: #F3F1FA;
+  --color-calm-100: #E6E2F5;
+  --color-calm-200: #D0C9EC;
+  --color-calm-300: #B3A9DE;
+  --color-calm-400: #978BD1;
+  --color-calm-500: #7B6FC4;
+  --color-calm-600: #6457AE;
+  --color-calm-700: #504590;
+  --color-calm-800: #3E3671;
+  --color-calm-900: #2E2854;
+
+  --color-ink: #1A2422;
+  --color-line: #E6E1D6;
+  --color-surface: #F7F4EE;
+  --color-surface-2: #EFEBE2;
 }
 
 html,
 body {
   height: 100%;
-  font-family: 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
-  background-color: #F7F9FC;
-  color: #0A1628;
+  font-family: var(--font-body);
+  background-color: #F7F4EE;
+  color: #1A2422;
   -webkit-font-smoothing: antialiased;
   font-size: 15px;
   line-height: 1.6;
@@ -62,7 +90,7 @@ body {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #CBD5E1 transparent;
+  scrollbar-color: #D3CDC0 transparent;
 }
 
 *::-webkit-scrollbar {
@@ -71,18 +99,19 @@ body {
 }
 
 *::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: #D3CDC0;
   border-radius: 9999px;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  letter-spacing: -0.015em;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
   color: inherit;
 }
 
 .font-display {
-  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-display);
 }
 
 .font-mono-data {
@@ -163,4 +192,24 @@ h1, h2, h3, h4, h5, h6 {
 
 .transition-smooth {
   transition: all 0.2s ease;
+}
+
+:focus-visible {
+  outline: 2px solid #2E705F;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+@keyframes soft-float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-12px) scale(1.03); }
+}
+.animate-soft-float { animation: soft-float 9s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

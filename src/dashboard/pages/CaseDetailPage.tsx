@@ -665,22 +665,22 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
                     }
                     margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                    <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#94A3B8" }} tickLine={false} axisLine={false} />
-                    <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: "#94A3B8" }} tickLine={false} axisLine={false} />
-                    <ReferenceLine y={80} stroke="#E11D48" strokeDasharray="4 4" strokeOpacity={0.5}
-                      label={{ value: "Critical", position: "insideTopRight", fontSize: 10, fill: "#E11D48" }} />
-                    <ReferenceLine y={60} stroke="#EA580C" strokeDasharray="4 4" strokeOpacity={0.5}
-                      label={{ value: "High", position: "insideTopRight", fontSize: 10, fill: "#EA580C" }} />
-                    <ReferenceLine y={40} stroke="#D97706" strokeDasharray="4 4" strokeOpacity={0.4}
-                      label={{ value: "Mod", position: "insideTopRight", fontSize: 10, fill: "#D97706" }} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#F2EEE7" />
+                    <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#A39D92" }} tickLine={false} axisLine={false} />
+                    <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: "#A39D92" }} tickLine={false} axisLine={false} />
+                    <ReferenceLine y={80} stroke="#C9473A" strokeDasharray="4 4" strokeOpacity={0.5}
+                      label={{ value: "Critical", position: "insideTopRight", fontSize: 10, fill: "#C9473A" }} />
+                    <ReferenceLine y={60} stroke="#D9703A" strokeDasharray="4 4" strokeOpacity={0.5}
+                      label={{ value: "High", position: "insideTopRight", fontSize: 10, fill: "#D9703A" }} />
+                    <ReferenceLine y={40} stroke="#C2831B" strokeDasharray="4 4" strokeOpacity={0.4}
+                      label={{ value: "Mod", position: "insideTopRight", fontSize: 10, fill: "#C2831B" }} />
                     <Tooltip
-                      contentStyle={{ fontSize: 12, borderRadius: 10, border: "1px solid #E2E8F0", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
+                      contentStyle={{ fontSize: 12, borderRadius: 10, border: "1px solid #E6E1D6", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
                       formatter={(v) => [`${v ?? ""}/100`, "Risk Score"]}
                     />
-                    <Line type="monotone" dataKey="score" stroke="#1E3A8A" strokeWidth={2.5}
-                      dot={{ r: 3, fill: "#1E3A8A", strokeWidth: 0 }}
-                      activeDot={{ r: 5, fill: "#1E3A8A" }} />
+                    <Line type="monotone" dataKey="score" stroke="#245B4E" strokeWidth={2.5}
+                      dot={{ r: 3, fill: "#245B4E", strokeWidth: 0 }}
+                      activeDot={{ r: 5, fill: "#245B4E" }} />
                   </LineChart>
                 </ResponsiveContainer>
                 <p className="flex items-center gap-1.5 text-xs text-slate-500 mt-2">
@@ -724,11 +724,11 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
                 
                 <div className="space-y-4">
                   {[
-                    { title: "Voice stress indicators", value: 18, color: "#E11D48", width: "90%" },
-                    { title: "Negative sentiment trend", value: 14, color: "#EA580C", width: "70%" },
-                    { title: "Reduced sleep", value: 11, color: "#EA580C", width: "55%" },
-                    { title: "Upcoming legal milestone", value: 9, color: "#D97706", width: "45%" },
-                    { title: "Reduced check-in frequency", value: 6, color: "#D97706", width: "30%" },
+                    { title: "Voice stress indicators", value: 18, color: "#C9473A", width: "90%" },
+                    { title: "Negative sentiment trend", value: 14, color: "#D9703A", width: "70%" },
+                    { title: "Reduced sleep", value: 11, color: "#D9703A", width: "55%" },
+                    { title: "Upcoming legal milestone", value: 9, color: "#C2831B", width: "45%" },
+                    { title: "Reduced check-in frequency", value: 6, color: "#C2831B", width: "30%" },
                     { title: "Consistent family support", value: -8, color: "#10B981", width: "40%" },
                   ].map((f, i) => (
                     <div key={i}>
@@ -767,7 +767,7 @@ export default function CaseDetailPage({ caseId, onBack }: CaseDetailPageProps) 
                     {timelineEvents.map((ev, i) => (
                       <div key={i} className="relative flex items-start gap-6 pb-6 group">
                         <div className="relative z-10 w-12 h-12 rounded-full border-4 border-white flex items-center justify-center shrink-0 shadow-sm" style={{
-                          backgroundColor: ev.type === 'alert' ? '#FEF2F2' : ev.type === 'health' ? '#FFFBEB' : ev.type === 'intervention' ? '#F0FDF4' : ev.future ? '#F8FAFC' : '#F1F5F9'
+                          backgroundColor: ev.type === 'alert' ? '#FEF2F2' : ev.type === 'health' ? '#FFFBEB' : ev.type === 'intervention' ? '#F0FDF4' : ev.future ? '#F8FAFC' : '#F2EEE7'
                         }}>
                           {ev.type === 'legal' ? (
                             <Scale className="w-5 h-5 text-navy-700" />
@@ -1335,7 +1335,7 @@ function RiskExplanationSection({ caseId }: { caseId: string }) {
   if (error || !data) return <div className="p-4 text-slate-500">Note: API Risk explanation data not available for this sample case.</div>;
 
   return (
-    <Card padding="lg" className="border-purple-100 bg-purple-50/50">
+    <Card padding="lg" className="border-calm-100 bg-calm-50/50">
       <SectionHeader title="Phase 3F: AI Decision Support" subtitle="Deterministically derived explainability" />
       <div className="mt-4 space-y-6">
         <div>
@@ -1384,9 +1384,9 @@ function RiskExplanationSection({ caseId }: { caseId: string }) {
              {!data.conflicting_modalities && data.missing_modalities.length === 0 && <span>All signals available and consistent.</span>}
            </p>
         </div>
-        <div className="bg-blue-50 p-3 rounded border border-blue-100">
-          <h4 className="text-xs font-bold text-blue-800 uppercase tracking-wider mb-1">Counsellor Review Guidance</h4>
-          <p className="text-sm text-blue-900">{data.human_review_note}</p>
+        <div className="bg-navy-50 p-3 rounded border border-navy-100">
+          <h4 className="text-xs font-bold text-navy-800 uppercase tracking-wider mb-1">Counsellor Review Guidance</h4>
+          <p className="text-sm text-navy-900">{data.human_review_note}</p>
         </div>
         <div className="bg-slate-100 p-3 rounded border border-slate-200">
           <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Limitations</h4>

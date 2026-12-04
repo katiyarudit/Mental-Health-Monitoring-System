@@ -154,22 +154,22 @@ export default function TrendsScreen({ userId, onBack }: TrendsScreenProps) {
             </div>
             <ResponsiveContainer width="100%" height={200}>
               <LineChart data={data} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#64748B" }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
-                <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: "#64748B" }} tickLine={false} axisLine={false} />
-                <ReferenceLine y={60} stroke="#EA580C" strokeDasharray="3 3" strokeOpacity={0.4} label={{ value: "High", position: "insideTopRight", fontSize: 9, fill: "#EA580C" }} />
-                <ReferenceLine y={40} stroke="#D97706" strokeDasharray="3 3" strokeOpacity={0.4} label={{ value: "Mod", position: "insideTopRight", fontSize: 9, fill: "#D97706" }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#F2EEE7" />
+                <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#75807D" }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: "#75807D" }} tickLine={false} axisLine={false} />
+                <ReferenceLine y={60} stroke="#D9703A" strokeDasharray="3 3" strokeOpacity={0.4} label={{ value: "High", position: "insideTopRight", fontSize: 9, fill: "#D9703A" }} />
+                <ReferenceLine y={40} stroke="#C2831B" strokeDasharray="3 3" strokeOpacity={0.4} label={{ value: "Mod", position: "insideTopRight", fontSize: 9, fill: "#C2831B" }} />
                 <Tooltip
-                  contentStyle={{ fontSize: 12, borderRadius: 10, border: "1px solid #E2E8F0", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
+                  contentStyle={{ fontSize: 12, borderRadius: 10, border: "1px solid #E6E1D6", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
                   formatter={(v) => [`${v ?? ""}`, "Risk Score"]}
                 />
                 <Line
                   type="monotone"
                   dataKey="score"
-                  stroke="#1E3A8A"
+                  stroke="#245B4E"
                   strokeWidth={2.5}
-                  dot={{ r: 3, fill: "#1E3A8A", strokeWidth: 0 }}
-                  activeDot={{ r: 5, fill: "#1E3A8A" }}
+                  dot={{ r: 3, fill: "#245B4E", strokeWidth: 0 }}
+                  activeDot={{ r: 5, fill: "#245B4E" }}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -195,7 +195,7 @@ export default function TrendsScreen({ userId, onBack }: TrendsScreenProps) {
                     </div>
                     <span className="text-sm font-bold font-display text-navy-950 tabular-nums">{score}%</span>
                   </div>
-                  <ProgressBar value={score} size="sm" color="#16A34A" />
+                  <ProgressBar value={score} size="sm" color="#378A4A" />
                 </div>
               ))}
             </div>

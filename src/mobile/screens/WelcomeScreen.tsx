@@ -9,7 +9,7 @@ interface Props {
 
 export default function WelcomeScreen({ onNext }: Props) {
   return (
-    <div className="flex flex-col h-full bg-gradient-to-b from-slate-50 via-white to-indigo-50/40 px-6 pt-8 pb-7">
+    <div className="flex flex-col h-full bg-gradient-to-b from-slate-50 via-white to-navy-50/40 px-6 pt-8 pb-7">
       {/* Top Bar: Language Indicator */}
       <div className="flex justify-end shrink-0 mb-6">
         <button

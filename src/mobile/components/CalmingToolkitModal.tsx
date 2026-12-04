@@ -223,7 +223,7 @@ export default function CalmingToolkitModal({
                       cy={66}
                       r={ringR}
                       fill="none"
-                      stroke="#4ADE80"
+                      stroke="#6CBF7C"
                       strokeWidth={6}
                       strokeDasharray={ringCirc}
                       strokeDashoffset={ringOffset}

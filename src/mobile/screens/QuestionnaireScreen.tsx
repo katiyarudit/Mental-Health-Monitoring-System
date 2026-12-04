@@ -31,16 +31,16 @@ const DOMAIN_META: Record<
   { banner: string; pill: string; iconBg: string; dotActive: string }
 > = {
   indigo: {
-    banner: "from-navy-50 via-indigo-50/60 to-white border-navy-100",
+    banner: "from-navy-50 via-navy-50/60 to-white border-navy-100",
     pill: "bg-navy-100 text-navy-800",
     iconBg: "bg-navy-700 text-white",
     dotActive: "bg-navy-700",
   },
   violet: {
-    banner: "from-purple-50 via-indigo-50/50 to-white border-purple-200/70",
-    pill: "bg-purple-100 text-purple-800",
-    iconBg: "bg-purple-700 text-white",
-    dotActive: "bg-purple-600",
+    banner: "from-calm-50 via-navy-50/50 to-white border-calm-200/70",
+    pill: "bg-calm-100 text-calm-800",
+    iconBg: "bg-calm-700 text-white",
+    dotActive: "bg-calm-600",
   },
   emerald: {
     banner: "from-safe-50 via-emerald-50/60 to-white border-safe-200/80",
@@ -49,10 +49,10 @@ const DOMAIN_META: Record<
     dotActive: "bg-safe-600",
   },
   sky: {
-    banner: "from-sky-50 via-blue-50/50 to-white border-sky-200/70",
-    pill: "bg-sky-100 text-sky-800",
-    iconBg: "bg-sky-600 text-white",
-    dotActive: "bg-sky-600",
+    banner: "from-navy-50 via-navy-50/50 to-white border-navy-200/70",
+    pill: "bg-navy-100 text-navy-800",
+    iconBg: "bg-navy-600 text-white",
+    dotActive: "bg-navy-600",
   },
   amber: {
     banner: "from-risk-50 via-amber-50/50 to-white border-risk-200/80",

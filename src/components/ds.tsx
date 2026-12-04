@@ -24,7 +24,7 @@ export function getRiskConfig(level: RiskLevel | string) {
         dot: "bg-critical-600",
         badge: "bg-critical-50 text-critical-700 ring-1 ring-inset ring-critical-200",
         ring: "ring-critical-200",
-        hex: "#E11D48",
+        hex: "#C9473A",
       };
     case "high":
       return {
@@ -35,7 +35,7 @@ export function getRiskConfig(level: RiskLevel | string) {
         dot: "bg-orange-500",
         badge: "bg-orange-50 text-orange-700 ring-1 ring-inset ring-orange-200",
         ring: "ring-orange-200",
-        hex: "#EA580C",
+        hex: "#D9703A",
       };
     case "moderate":
       return {
@@ -46,7 +46,7 @@ export function getRiskConfig(level: RiskLevel | string) {
         dot: "bg-risk-500",
         badge: "bg-risk-50 text-risk-700 ring-1 ring-inset ring-risk-200",
         ring: "ring-risk-200",
-        hex: "#D97706",
+        hex: "#C2831B",
       };
     case "stable":
     case "low":
@@ -59,16 +59,16 @@ export function getRiskConfig(level: RiskLevel | string) {
         dot: "bg-safe-500",
         badge: "bg-safe-50 text-safe-700 ring-1 ring-inset ring-safe-200",
         ring: "ring-safe-200",
-        hex: "#16A34A",
+        hex: "#378A4A",
       };
   }
 }
 
 export function getScoreColor(score: number, dark = false): string {
-  if (score >= 80) return dark ? "#FB7185" : "#E11D48";
-  if (score >= 60) return dark ? "#FB923C" : "#EA580C";
-  if (score >= 40) return dark ? "#FBBF24" : "#D97706";
-  return dark ? "#4ADE80" : "#16A34A";
+  if (score >= 80) return dark ? "#EC9A8C" : "#C9473A";
+  if (score >= 60) return dark ? "#EBA06B" : "#D9703A";
+  if (score >= 40) return dark ? "#EDBD66" : "#C2831B";
+  return dark ? "#6CBF7C" : "#378A4A";
 }
 
 // ─── RiskBadge ──────────────────────────────────────────────────────────────
@@ -214,27 +214,27 @@ export function StatCard({
 }: StatCardProps) {
   const colorMap = {
     navy: {
-      topBar: "#3B5BDB",
+      topBar: "#3E8875",
       text: "text-navy-900",
       iconBg: "bg-navy-50 text-navy-700 ring-1 ring-navy-100",
     },
     safe: {
-      topBar: "#16A34A",
+      topBar: "#378A4A",
       text: "text-safe-700",
       iconBg: "bg-safe-50 text-safe-700 ring-1 ring-safe-200",
     },
     risk: {
-      topBar: "#D97706",
+      topBar: "#C2831B",
       text: "text-risk-700",
       iconBg: "bg-risk-50 text-risk-700 ring-1 ring-risk-200",
     },
     critical: {
-      topBar: "#E11D48",
+      topBar: "#C9473A",
       text: "text-critical-700",
       iconBg: "bg-critical-50 text-critical-700 ring-1 ring-critical-200",
     },
     orange: {
-      topBar: "#EA580C",
+      topBar: "#D9703A",
       text: "text-orange-700",
       iconBg: "bg-orange-50 text-orange-700 ring-1 ring-orange-200",
     },
@@ -390,7 +390,7 @@ interface ProgressBarProps {
 
 export function ProgressBar({ value, max = 100, color, size = "md", label, showValue }: ProgressBarProps) {
   const pct = Math.min(100, Math.max(0, (value / max) * 100));
-  const autoColor = color ?? (pct >= 80 ? "#E11D48" : pct >= 60 ? "#EA580C" : pct >= 40 ? "#D97706" : "#16A34A");
+  const autoColor = color ?? (pct >= 80 ? "#C9473A" : pct >= 60 ? "#D9703A" : pct >= 40 ? "#C2831B" : "#378A4A");
   const height = size === "sm" ? "h-1.5" : "h-2.5";
 
   return (
@@ -440,7 +440,7 @@ export function RiskGauge({ score, size = 120, label, dark = false }: RiskGaugeP
             cy={size / 2}
             r={r}
             fill="none"
-            stroke={dark ? "rgba(255,255,255,0.18)" : "#E2E8F0"}
+            stroke={dark ? "rgba(255,255,255,0.18)" : "#E6E1D6"}
             strokeWidth={strokeWidth}
           />
           <circle
@@ -624,7 +624,7 @@ export function Avatar({ name, size = "md", className = "" }: AvatarProps) {
     "bg-navy-100 text-navy-700",
     "bg-safe-100 text-safe-700",
     "bg-risk-100 text-risk-700",
-    "bg-purple-100 text-purple-700",
+    "bg-calm-100 text-calm-700",
     "bg-teal-100 text-teal-700",
   ];
   const colorIdx = (name.charCodeAt(0) || 0) % colors.length;

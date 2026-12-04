@@ -210,7 +210,7 @@ export default function DashboardShell({
               }`}
             >
               {isActive && (
-                <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-blue-400" />
+                <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-navy-400" />
               )}
               <Icon className="w-4 h-4 shrink-0" />
               {!isCompact && <span>{label}</span>}

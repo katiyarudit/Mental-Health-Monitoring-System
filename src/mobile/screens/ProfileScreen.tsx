@@ -112,7 +112,7 @@ export default function ProfileScreen({
         <div className="min-w-0 flex-1">
           <p className="text-xl font-bold font-display mb-0.5 truncate">{user.name}</p>
           <p className="inline-flex items-center gap-1.5 text-sm text-slate-300 mb-2 truncate">
-            <Mail className="w-3.5 h-3.5 text-blue-300 shrink-0" />
+            <Mail className="w-3.5 h-3.5 text-navy-300 shrink-0" />
             <span className="truncate">{user.email}</span>
           </p>
           <div>

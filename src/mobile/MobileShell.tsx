@@ -115,7 +115,7 @@ export default function MobileShell({
       );
 
     return (
-      <div className="h-full w-full overflow-y-auto bg-gradient-to-br from-slate-50 via-indigo-50/40 to-slate-100 flex flex-col items-center justify-start sm:justify-center sm:p-6">
+      <div className="h-full w-full overflow-y-auto bg-gradient-to-br from-slate-50 via-navy-50/40 to-slate-100 flex flex-col items-center justify-start sm:justify-center sm:p-6">
         <div className="w-full flex-1 sm:flex-initial sm:h-auto sm:min-h-[600px] sm:max-h-[84vh] sm:max-w-md bg-white sm:rounded-3xl sm:border sm:border-slate-200/80 sm:shadow-xl sm:shadow-navy-900/10 overflow-y-auto flex flex-col">
           {onboardingContent}
         </div>
@@ -244,7 +244,7 @@ export default function MobileShell({
                 }`}
               >
                 {active && (
-                  <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-blue-400" />
+                  <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-navy-400" />
                 )}
                 <Icon className="w-4 h-4 shrink-0" />
                 <span>{label}</span>
@@ -261,7 +261,7 @@ export default function MobileShell({
             }`}
           >
             {overlay === "trends" && (
-              <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-blue-400" />
+              <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-navy-400" />
             )}
             <TrendingUp className="w-4 h-4 shrink-0" />
             <span>My Progress</span>
@@ -276,7 +276,7 @@ export default function MobileShell({
             }`}
           >
             {overlay === "notifications" && (
-              <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-blue-400" />
+              <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-navy-400" />
             )}
             <Bell className="w-4 h-4 shrink-0" />
             <span>Notifications</span>

@@ -186,7 +186,7 @@ export default function HomeScreen({
               <div className="h-1.5 bg-white/15 rounded-full overflow-hidden">
                 <div
                   className="h-1.5 rounded-full transition-all duration-1000"
-                  style={{ width: `${score}%`, backgroundColor: "#4ADE80" }}
+                  style={{ width: `${score}%`, backgroundColor: "#6CBF7C" }}
                 />
               </div>
             </div>
@@ -227,23 +227,23 @@ export default function HomeScreen({
               <LineChart data={mobileUserTrend} margin={{ top: 4, right: 4, left: -30, bottom: 0 }}>
                 <XAxis
                   dataKey="label"
-                  tick={{ fontSize: 10, fill: "#64748B" }}
+                  tick={{ fontSize: 10, fill: "#75807D" }}
                   tickLine={false}
                   axisLine={false}
                   interval={4}
                 />
                 <YAxis domain={[0, 100]} tick={false} axisLine={false} />
                 <Tooltip
-                  contentStyle={{ fontSize: 12, borderRadius: 10, border: "1px solid #E2E8F0" }}
+                  contentStyle={{ fontSize: 12, borderRadius: 10, border: "1px solid #E6E1D6" }}
                   formatter={(v) => [`${v ?? ""}`, "Risk Score"]}
                 />
                 <Line
                   type="monotone"
                   dataKey="score"
-                  stroke="#1E3A8A"
+                  stroke="#245B4E"
                   strokeWidth={2.25}
                   dot={false}
-                  activeDot={{ r: 4, fill: "#1E3A8A" }}
+                  activeDot={{ r: 4, fill: "#245B4E" }}
                 />
               </LineChart>
             </ResponsiveContainer>
