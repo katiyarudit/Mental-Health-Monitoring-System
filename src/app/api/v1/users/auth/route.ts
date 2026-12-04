@@ -4,37 +4,18 @@ import { z } from 'zod';
 import { connectDB } from '@/lib/mongodb';
 import { hashPassword, signAccessToken, verifyPassword } from '@/lib/auth';
 import { User } from '@/models';
+import { serializeAuthUser } from '@/lib/citizen';
+import { issueOtp } from '@/lib/otp';
 
 const userAuthSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  password: z.string().min(1, 'Password is required').max(128),
   name: z.string().trim().optional(),
   mode: z.enum(['login', 'register']).default('login'),
 });
 
 const DEMO_USER_EMAIL = 'priya.sharma@mindsafe.org';
 const DEMO_USER_EXTERNAL_ID = '11111111-1111-1111-1111-111111111111';
-
-function serializeAuthUser(user: {
-  _id: { toString(): string };
-  externalId?: string;
-  email?: string;
-  phone?: string;
-  name: string;
-  language?: string;
-  consentGiven: boolean;
-  consentDate?: Date | null;
-}) {
-  return {
-    id: user.externalId || user._id.toString(),
-    email: user.email ?? null,
-    phone: user.phone ?? null,
-    name: user.name,
-    language: user.language ?? 'English',
-    consent_given: user.consentGiven,
-    consent_date: user.consentDate ? user.consentDate.toISOString() : null,
-  };
-}
 
 export async function POST(req: NextRequest) {
   try {
@@ -53,7 +34,28 @@ export async function POST(req: NextRequest) {
     const { password, name, mode } = parsed.data;
 
     if (mode === 'register') {
+      if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+        return NextResponse.json(
+          { detail: 'Use at least 8 characters, with letters and numbers' },
+          { status: 400 }
+        );
+      }
       const existing = await User.findOne({ email });
+      if (existing && existing.emailVerified === false) {
+        existing.passwordHash = await hashPassword(password);
+        if (name && name.trim()) existing.name = name.trim();
+        await existing.save();
+        const otp = await issueOtp(email, 'verify');
+        return NextResponse.json(
+          {
+            verification_required: true,
+            email,
+            dev_code: otp.ok ? otp.devCode : undefined,
+            resend_in: otp.ok ? otp.resendIn : otp.retryAfter,
+          },
+          { status: 202 }
+        );
+      }
       if (existing) {
         return NextResponse.json(
           { detail: 'An account with this email already exists' },
@@ -70,6 +72,8 @@ export async function POST(req: NextRequest) {
         name: displayName,
         language: 'English',
         consentGiven: false,
+        emailVerified: false,
+        onboardingCompleted: false,
       };
 
       let created;
@@ -85,14 +89,15 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      const accessToken = signAccessToken(created._id.toString());
+      const otp = await issueOtp(email, 'verify');
       return NextResponse.json(
         {
-          access_token: accessToken,
-          token_type: 'bearer',
-          user: serializeAuthUser(created),
+          verification_required: true,
+          email,
+          dev_code: otp.ok ? otp.devCode : undefined,
+          resend_in: otp.ok ? otp.resendIn : otp.retryAfter,
         },
-        { status: 201 }
+        { status: 202 }
       );
     }
 
@@ -118,6 +123,20 @@ export async function POST(req: NextRequest) {
     const valid = await verifyPassword(password, user.passwordHash);
     if (!valid) {
       return NextResponse.json({ detail: 'Invalid email or password' }, { status: 401 });
+    }
+
+    if (user.emailVerified === false) {
+      const otp = await issueOtp(email, 'verify');
+      return NextResponse.json(
+        {
+          verification_required: true,
+          email,
+          detail: 'Please confirm your email first. We sent you a new code.',
+          dev_code: otp.ok ? otp.devCode : undefined,
+          resend_in: otp.ok ? otp.resendIn : otp.retryAfter,
+        },
+        { status: 202 }
+      );
     }
 
     const accessToken = signAccessToken(user._id.toString());

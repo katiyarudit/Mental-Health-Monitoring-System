@@ -21,7 +21,8 @@ import {
   FileCheck2,
 } from "lucide-react";
 import { Button } from "./ds";
-import { usersService, type CitizenAuthUser } from "../services/users";
+import { type CitizenAuthUser } from "../services/users";
+import CitizenAuthPanel from "./CitizenAuthPanel";
 import { authService } from "../services/auth";
 
 export type AuthRole = "citizen" | "counsellor";
@@ -33,7 +34,6 @@ interface UnifiedLoginPageProps {
   onCounsellorAuthenticated: () => void;
 }
 
-const LANGUAGES = ["English", "Hindi", "Marathi", "Bengali", "Tamil", "Telugu", "Kannada"];
 
 export default function UnifiedLoginPage({
   initialRole = "citizen",
@@ -42,15 +42,6 @@ export default function UnifiedLoginPage({
   onCounsellorAuthenticated,
 }: UnifiedLoginPageProps) {
   const [role, setRole] = useState<AuthRole>(initialRole);
-  const [citizenMode, setCitizenMode] = useState<"login" | "register">("login");
-
-  // Citizen form fields
-  const [fullName, setFullName] = useState("");
-  const [preferredLanguage, setPreferredLanguage] = useState("English");
-  const [citizenEmail, setCitizenEmail] = useState("priya.sharma@mindsafe.org");
-  const [citizenPassword, setCitizenPassword] = useState("password123");
-  const [agreedPrivacy, setAgreedPrivacy] = useState(true);
-
   // Counsellor form fields
   const [counsellorEmail, setCounsellorEmail] = useState("dr.meera.iyer@wcd.gov.in");
   const [counsellorPassword, setCounsellorPassword] = useState("password123");
@@ -63,56 +54,6 @@ export default function UnifiedLoginPage({
     setRole(nextRole);
     setError(null);
     setShowPassword(false);
-  };
-
-  const handleCitizenSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (citizenMode === "register" && !agreedPrivacy) {
-      setError("Please review and accept the privacy consent before creating your account.");
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      const res =
-        citizenMode === "login"
-          ? await usersService.loginWithEmail(citizenEmail, citizenPassword)
-          : await usersService.registerWithEmail(fullName, citizenEmail, citizenPassword);
-
-      let authenticatedUser: CitizenAuthUser = res.user;
-
-      if (citizenMode === "register" && !authenticatedUser.consent_given) {
-        await usersService.submitConsent(authenticatedUser.id).catch(() => {});
-        authenticatedUser = {
-          ...authenticatedUser,
-          consent_given: true,
-          language: preferredLanguage,
-        };
-      }
-
-      if (typeof window !== "undefined") {
-        window.localStorage.setItem("mindsafe_citizen_user", JSON.stringify(authenticatedUser));
-        window.localStorage.setItem("mindsafe_citizen_token", res.access_token);
-        window.localStorage.setItem(
-          "mindsafe_language",
-          citizenMode === "register" ? preferredLanguage : authenticatedUser.language || "English"
-        );
-      }
-
-      onCitizenAuthenticated(authenticatedUser);
-    } catch (err: any) {
-      const detail = err?.response?.data?.detail;
-      if (detail) {
-        setError(String(detail));
-      } else if (err?.request) {
-        setError("Unable to reach server. Please try again.");
-      } else {
-        setError("Authentication failed. Please check your credentials.");
-      }
-      setLoading(false);
-    }
   };
 
   const handleCounsellorSubmit = async (e: React.FormEvent) => {
@@ -305,181 +246,7 @@ export default function UnifiedLoginPage({
           </div>
 
           {role === "citizen" ? (
-            <>
-              <div className="flex items-center justify-between gap-2 mb-5">
-                <div>
-                  <h1 className="text-2xl font-bold font-display text-navy-950">
-                    {citizenMode === "login" ? "Welcome back" : "Create your space"}
-                  </h1>
-                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                    {citizenMode === "login"
-                      ? "Sign in with your email to continue."
-                      : "Private email sign-up · no phone required."}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCitizenMode((m) => (m === "login" ? "register" : "login"));
-                    setError(null);
-                  }}
-                  className="text-xs font-bold text-navy-700 hover:underline shrink-0 cursor-pointer"
-                >
-                  {citizenMode === "login" ? "New here? Sign up" : "Have an account?"}
-                </button>
-              </div>
-
-              {citizenMode === "login" && (
-                <div className="mb-4 flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-navy-50/80 border border-navy-100">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <Sparkles className="w-4 h-4 text-navy-600 shrink-0" />
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-bold text-navy-950">Demo Citizen Account</p>
-                      <p className="text-[11px] text-slate-600 truncate font-mono-data">
-                        priya.sharma@mindsafe.org
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCitizenEmail("priya.sharma@mindsafe.org");
-                      setCitizenPassword("password123");
-                      setError(null);
-                    }}
-                    className="text-xs font-semibold text-navy-700 bg-white hover:bg-navy-100 border border-navy-200 px-2.5 py-1 rounded-lg shrink-0 transition-colors cursor-pointer"
-                  >
-                    Fill Demo
-                  </button>
-                </div>
-              )}
-
-              <form onSubmit={handleCitizenSubmit} className="space-y-4">
-                {error && (
-                  <div className="flex items-center gap-2 bg-critical-50 border border-critical-200 text-critical-700 p-3 rounded-xl text-xs font-semibold">
-                    <AlertCircle className="w-4 h-4 shrink-0" />
-                    <span>{error}</span>
-                  </div>
-                )}
-
-                {citizenMode === "register" && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Name or Alias
-                      </label>
-                      <div className="relative">
-                        <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                        <input
-                          type="text"
-                          required
-                          placeholder="e.g. Priya"
-                          value={fullName}
-                          onChange={(e) => setFullName(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-sm font-medium text-navy-950 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-500/20 focus:border-navy-600"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Language
-                      </label>
-                      <select
-                        value={preferredLanguage}
-                        onChange={(e) => setPreferredLanguage(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium text-navy-950 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-500/20 focus:border-navy-600 cursor-pointer"
-                      >
-                        {LANGUAGES.map((lang) => (
-                          <option key={lang} value={lang}>
-                            {lang}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                )}
-
-                <div>
-                  <label
-                    htmlFor="citizen-email"
-                    className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
-                  >
-                    Email Address
-                  </label>
-                  <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      id="citizen-email"
-                      type="email"
-                      required
-                      autoComplete="email"
-                      placeholder="you@example.com"
-                      value={citizenEmail}
-                      onChange={(e) => setCitizenEmail(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-sm font-medium text-navy-950 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-500/20 focus:border-navy-600 transition-smooth"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="citizen-password"
-                    className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5"
-                  >
-                    Password
-                  </label>
-                  <div className="relative">
-                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    <input
-                      id="citizen-password"
-                      type={showPassword ? "text" : "password"}
-                      required
-                      minLength={6}
-                      autoComplete={citizenMode === "login" ? "current-password" : "new-password"}
-                      placeholder="At least 6 characters"
-                      value={citizenPassword}
-                      onChange={(e) => setCitizenPassword(e.target.value)}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-11 py-3 text-sm font-medium text-navy-950 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-500/20 focus:border-navy-600 transition-smooth"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((p) => !p)}
-                      aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer"
-                    >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                {citizenMode === "register" && (
-                  <label className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={agreedPrivacy}
-                      onChange={(e) => setAgreedPrivacy(e.target.checked)}
-                      className="mt-0.5 w-4 h-4 rounded text-navy-700 focus:ring-navy-600 cursor-pointer"
-                    />
-                    <span className="text-xs text-slate-600 leading-relaxed">
-                      I consent to private wellbeing check-in tracking shared only with my assigned counsellor.
-                    </span>
-                  </label>
-                )}
-
-                <Button type="submit" variant="primary" size="lg" fullWidth loading={loading}>
-                  <span>
-                    {loading
-                      ? citizenMode === "login"
-                        ? "Signing in..."
-                        : "Creating account..."
-                      : citizenMode === "login"
-                      ? "Sign In to My Space"
-                      : "Create Private Account"}
-                  </span>
-                  {!loading && <ArrowRight className="w-4 h-4" />}
-                </Button>
-              </form>
-            </>
+            <CitizenAuthPanel onAuthenticated={onCitizenAuthenticated} />
           ) : (
             <>
               <div className="mb-5">

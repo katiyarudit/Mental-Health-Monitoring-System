@@ -23,6 +23,7 @@ import {
 import { Card, Button, Modal, SectionHeader } from "../../components/ds";
 import CalmingToolkitModal from "../components/CalmingToolkitModal";
 import SafetyPlanModal from "../components/SafetyPlanModal";
+import type { CitizenProfile } from "../../services/users";
 
 interface SupportArticle {
   Icon: LucideIcon;
@@ -33,7 +34,7 @@ interface SupportArticle {
   hasBreathingCta?: boolean;
 }
 
-export default function SupportScreen() {
+export default function SupportScreen({ profile = null }: { profile?: CitizenProfile | null } = {}) {
   const [showEmergency, setShowEmergency] = useState(false);
   const [showContact, setShowContact] = useState(false);
   const [showToolkit, setShowToolkit] = useState(false);
@@ -49,8 +50,16 @@ export default function SupportScreen() {
   const resources = [
     {
       Icon: PhoneCall,
-      title: "National Crisis Helpline",
-      subtitle: "iCall · 24/7 · Free",
+      title: "Tele-MANAS mental health line",
+      subtitle: "Govt. of India · 24/7 · Free · your language",
+      number: "14416",
+      color: "bg-critical-50 border-critical-200/80",
+      iconCls: "bg-critical-100 text-critical-700",
+    },
+    {
+      Icon: PhoneCall,
+      title: "iCall counselling",
+      subtitle: "TISS · Mon–Sat, 10am–8pm · Free",
       number: "9152987821",
       color: "bg-critical-50 border-critical-200/80",
       iconCls: "bg-critical-100 text-critical-700",
@@ -166,6 +175,65 @@ export default function SupportScreen() {
               <ArrowRight className="w-5 h-5 ml-auto" />
             </button>
           </div>
+
+          {/* Which help fits right now? */}
+          <Card padding="md">
+            <p className="text-sm font-semibold text-ink font-display">What do you need right now?</p>
+            <div className="mt-3 grid gap-2">
+              <a href="tel:112" className="flex items-center gap-3 rounded-xl border border-critical-200 bg-critical-50 px-3.5 py-3">
+                <span className="text-lg">🚨</span>
+                <span className="flex-1 text-sm font-semibold text-ink">I&apos;m in danger</span>
+                <span className="text-xs font-bold text-critical-700">Call 112</span>
+              </a>
+              <a href="tel:14416" className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-3">
+                <span className="text-lg">💬</span>
+                <span className="flex-1 text-sm font-semibold text-ink">I need to talk to someone now</span>
+                <span className="text-xs font-bold text-navy-700">Call 14416</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => setShowContact(true)}
+                className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-left cursor-pointer"
+              >
+                <span className="text-lg">🤝</span>
+                <span className="flex-1 text-sm font-semibold text-ink">I want my counsellor</span>
+                <span className="text-xs font-bold text-navy-700">Contact</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setToolkitTab("grounding");
+                  setShowToolkit(true);
+                }}
+                className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-left cursor-pointer"
+              >
+                <span className="text-lg">🌿</span>
+                <span className="flex-1 text-sm font-semibold text-ink">I&apos;m overwhelmed and want to calm down</span>
+                <span className="text-xs font-bold text-navy-700">Ground</span>
+              </button>
+            </div>
+          </Card>
+
+          {profile?.trustedContactName && profile?.trustedContactPhone && (
+            <Card padding="md" className="bg-navy-50/70 border-navy-100">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-navy-600">Your trusted person</p>
+              <div className="mt-1.5 flex items-center gap-3">
+                <span className="w-10 h-10 rounded-full bg-navy-600 text-white font-display font-semibold flex items-center justify-center">
+                  {profile.trustedContactName.charAt(0).toUpperCase()}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-ink truncate">{profile.trustedContactName}</p>
+                  <p className="text-xs text-slate-500">{profile.trustedContactPhone}</p>
+                </div>
+                <a href={`tel:${profile.trustedContactPhone.replace(/\s/g, "")}`} className="h-9 px-3 rounded-lg bg-navy-700 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+                  <PhoneCall className="w-3.5 h-3.5" /> Call
+                </a>
+                <a href={`sms:${profile.trustedContactPhone.replace(/\s/g, "")}`} className="h-9 px-3 rounded-lg bg-white border border-navy-200 text-navy-700 text-xs font-semibold inline-flex items-center">
+                  Text
+                </a>
+              </div>
+            </Card>
+          )}
 
           {/* Calming & Grounding Toolkit CTA */}
           <div>

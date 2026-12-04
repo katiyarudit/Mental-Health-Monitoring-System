@@ -25,9 +25,76 @@ import {
 } from "lucide-react";
 import { Button, Card, ProgressBar, SectionHeader } from "../../components/ds";
 import { DAILY_MICRO_ACTIVITIES, WELLNESS_AFFIRMATIONS } from "../../data/sampleData";
+import DailyPlanCard from "../components/DailyPlanCard";
+import type { CitizenProfile } from "../../services/users";
 
 interface ActivitiesScreenProps {
   onStartCheckIn?: () => void;
+  onOpenSupport?: () => void;
+  userId: string;
+  profile?: CitizenProfile | null;
+}
+
+/** One-minute psychoeducation: knowing *why* you feel this way reduces fear of the feeling itself. */
+const READS = [
+  {
+    emoji: "🧠",
+    title: "Why your body reacts to stress",
+    body: "A racing heart, tight chest or shaky hands are your body's alarm system trying to protect you. It is not dangerous, and it passes. Long, slow out-breaths tell your body the danger is over.",
+  },
+  {
+    emoji: "⚡",
+    title: "Triggers and flashbacks",
+    body: "Sounds, places or dates linked to what happened can bring back strong feelings. Try grounding: feel your feet on the floor, name today's date and where you are. Tell your counsellor which triggers come up most.",
+  },
+  {
+    emoji: "⚖️",
+    title: "What to expect at a hearing",
+    body: "It's normal to feel anxious before court. You can ask for a support person, take breaks, and ask the court to repeat questions. Write your questions down beforehand and plan something calming for afterwards.",
+  },
+  {
+    emoji: "🌙",
+    title: "Sleep when your mind won't stop",
+    body: "Keep the same wake-up time daily, avoid screens 30 minutes before bed, and if you can't sleep after 20 minutes, get up and do something quiet until you feel sleepy.",
+  },
+  {
+    emoji: "💛",
+    title: "It's not your fault",
+    body: "Feeling ashamed or blaming yourself is a common reaction after harm — but responsibility lies with the person who caused it. Healing isn't a straight line; hard days don't erase progress.",
+  },
+];
+
+function ShortReads() {
+  const [open, setOpen] = useState<number | null>(null);
+  return (
+    <section>
+      <div className="flex items-end justify-between mb-2.5 px-1">
+        <h2 className="text-lg font-semibold font-display text-ink">1-minute reads</h2>
+        <span className="text-xs text-slate-500">Understand what you&apos;re feeling</span>
+      </div>
+      <div className="flex gap-3 overflow-x-auto pb-1 -mx-1 px-1 snap-x">
+        {READS.map((r, i) => (
+          <button
+            key={r.title}
+            type="button"
+            onClick={() => setOpen(open === i ? null : i)}
+            aria-expanded={open === i}
+            className={`snap-start shrink-0 text-left rounded-2xl border p-4 transition-all cursor-pointer ${
+              open === i ? "w-[300px] bg-white border-navy-200" : "w-[200px] bg-white border-slate-200/80 hover:border-navy-200"
+            }`}
+          >
+            <span className="text-2xl">{r.emoji}</span>
+            <p className="text-sm font-semibold text-ink mt-2 leading-snug">{r.title}</p>
+            {open === i ? (
+              <p className="text-xs text-slate-600 mt-2 leading-relaxed">{r.body}</p>
+            ) : (
+              <p className="text-[11px] text-navy-700 font-semibold mt-2">Read →</p>
+            )}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 type PatternKey = "calm" | "box" | "sleep";
@@ -118,7 +185,7 @@ function getTodayKey() {
   return `mindsafe_wellness_tasks_${new Date().toISOString().slice(0, 10)}`;
 }
 
-export default function ActivitiesScreen({ onStartCheckIn }: ActivitiesScreenProps) {
+export default function ActivitiesScreen({ onStartCheckIn, onOpenSupport, userId, profile = null }: ActivitiesScreenProps) {
   // 1. Daily checklist persisted per day
   const [completedTasks, setCompletedTasks] = useState<string[]>([]);
 
@@ -260,13 +327,17 @@ export default function ActivitiesScreen({ onStartCheckIn }: ActivitiesScreenPro
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 bg-safe-50 border border-safe-200 text-safe-700 px-3.5 py-2 rounded-2xl text-xs font-bold self-start sm:self-auto">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span className="tabular-nums">
-            {completedTasks.length}/{DAILY_MICRO_ACTIVITIES.length} habits done today
-          </span>
-        </div>
       </div>
+
+      <DailyPlanCard
+        userId={userId}
+        profile={profile}
+        variant="full"
+        onCheckIn={onStartCheckIn}
+        onSupport={onOpenSupport}
+      />
+
+      <ShortReads />
 
       {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -379,76 +450,6 @@ export default function ActivitiesScreen({ onStartCheckIn }: ActivitiesScreenPro
                 Reset
               </Button>
             </div>
-          </Card>
-
-          {/* Daily Self-Care Checklist */}
-          <Card padding="lg">
-            <SectionHeader
-              title="Daily Care Rituals"
-              subtitle="Small gentle steps saved for today"
-              action={
-                <span className="text-xs font-bold font-mono-data text-safe-700 bg-safe-50 border border-safe-200 px-2.5 py-0.5 rounded-full">
-                  {taskPct}%
-                </span>
-              }
-            />
-            <div className="mb-4">
-              <ProgressBar value={taskPct} color="#378A4A" size="sm" />
-            </div>
-
-            <div className="space-y-2.5">
-              {DAILY_MICRO_ACTIVITIES.map((task) => {
-                const done = completedTasks.includes(task.id);
-                const Icon = ACTIVITY_ICONS[task.kind];
-                return (
-                  <div
-                    key={task.id}
-                    className={`rounded-2xl border p-3.5 flex items-start gap-3 transition-all ${
-                      done
-                        ? "bg-safe-50/80 border-safe-200"
-                        : "bg-white border-slate-200/80 hover:border-navy-200"
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => toggleTask(task.id)}
-                      aria-label={`Mark ${task.title} complete`}
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 transition-colors cursor-pointer ${
-                        done ? "bg-safe-600 text-white" : "bg-navy-50 text-navy-700 hover:bg-navy-100"
-                      }`}
-                    >
-                      {done ? <CheckCircle2 className="w-4 h-4" /> : <Icon className="w-4 h-4" />}
-                    </button>
-                    <div className="flex-1 min-w-0 cursor-pointer" onClick={() => toggleTask(task.id)}>
-                      <div className="flex items-center justify-between gap-2">
-                        <p
-                          className={`text-sm font-bold font-display ${
-                            done ? "text-safe-700 line-through" : "text-navy-950"
-                          }`}
-                        >
-                          {task.title}
-                        </p>
-                        <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full shrink-0">
-                          {task.duration}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">{task.subtitle}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {onStartCheckIn && (
-              <button
-                type="button"
-                onClick={onStartCheckIn}
-                className="mt-4 w-full py-2.5 px-4 rounded-xl bg-navy-50 hover:bg-navy-100 text-navy-800 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <span>Open Today&apos;s Daily Questions</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            )}
           </Card>
         </div>
 

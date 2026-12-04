@@ -7,3 +7,4 @@ export { CaseNote, type ICaseNote } from './CaseNote';
 export { Hearing, type IHearing } from './Hearing';
 export { Notification, type INotification } from './Notification';
 export { ConsentLog, type IConsentLog } from './ConsentLog';
+export { EmailOtp, type IEmailOtp, type OtpPurpose } from './EmailOtp';

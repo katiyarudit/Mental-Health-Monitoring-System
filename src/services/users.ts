@@ -18,6 +18,54 @@ export interface CitizenAuthUser {
   language: string;
   consent_given: boolean;
   consent_date: string | null;
+  email_verified?: boolean;
+  onboarding_completed?: boolean;
+  profile?: CitizenProfile | null;
+}
+
+export interface CitizenProfile {
+  nickname?: string;
+  ageRange?: string;
+  gender?: string;
+  goals?: string[];
+  stressors?: string[];
+  sleep?: string;
+  phq4?: number[];
+  supportPeople?: string[];
+  trustedContactName?: string;
+  trustedContactPhone?: string;
+  hearingDate?: string | null;
+  copingPrefs?: string[];
+  checkInTime?: string;
+  completedAt?: string;
+}
+
+export type OtpPurpose = 'verify' | 'login' | 'reset';
+
+/** Returned when the server needs an email code before issuing a session. */
+export interface VerificationPending {
+  verification_required: true;
+  email: string;
+  detail?: string;
+  dev_code?: string;
+  resend_in?: number;
+}
+
+export function isVerificationPending(x: unknown): x is VerificationPending {
+  return !!x && typeof x === 'object' && (x as VerificationPending).verification_required === true;
+}
+
+function citizenAuthHeader() {
+  if (typeof window === 'undefined') return {};
+  const token = window.localStorage.getItem('mindsafe_citizen_token');
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+export function saveCitizenSession(res: CitizenAuthResponse) {
+  if (typeof window === 'undefined') return;
+  window.localStorage.setItem('mindsafe_citizen_user', JSON.stringify(res.user));
+  window.localStorage.setItem('mindsafe_citizen_token', res.access_token);
+  if (res.user.language) window.localStorage.setItem('mindsafe_language', res.user.language);
 }
 
 export interface CitizenAuthResponse {
@@ -27,7 +75,7 @@ export interface CitizenAuthResponse {
 }
 
 export const usersService = {
-  async loginWithEmail(email: string, password: string): Promise<CitizenAuthResponse> {
+  async loginWithEmail(email: string, password: string): Promise<CitizenAuthResponse | VerificationPending> {
     const res = await apiClient.post('/users/auth', {
       email,
       password,
@@ -36,13 +84,36 @@ export const usersService = {
     return res.data;
   },
 
-  async registerWithEmail(name: string, email: string, password: string): Promise<CitizenAuthResponse> {
+  async registerWithEmail(name: string, email: string, password: string): Promise<VerificationPending> {
     const res = await apiClient.post('/users/auth', {
       name,
       email,
       password,
       mode: 'register',
     });
+    return res.data;
+  },
+
+  async requestOtp(email: string, purpose: OtpPurpose): Promise<{ dev_code?: string; resend_in?: number }> {
+    const res = await apiClient.post('/users/auth/request-otp', { email, purpose });
+    return res.data;
+  },
+
+  async verifyOtp(email: string, code: string, purpose: OtpPurpose, newPassword?: string): Promise<CitizenAuthResponse> {
+    const res = await apiClient.post('/users/auth/verify-otp', {
+      email,
+      code,
+      purpose,
+      new_password: newPassword,
+    });
+    return res.data;
+  },
+
+  async updateProfile(
+    userId: string,
+    profile: CitizenProfile & { language?: string; complete?: boolean }
+  ): Promise<CitizenAuthUser> {
+    const res = await apiClient.put(`/users/${userId}/profile`, profile, { headers: citizenAuthHeader() });
     return res.data;
   },
 

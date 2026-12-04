@@ -17,6 +17,9 @@ import { mobileUserTrend } from "../../data/sampleData";
 import { usersService } from "../../services/users";
 import { checkInsService } from "../../services/checkIns";
 import CalmingToolkitModal from "../components/CalmingToolkitModal";
+import DailyPlanCard from "../components/DailyPlanCard";
+import { daysUntil } from "../../lib/carePlan";
+import type { CitizenProfile } from "../../services/users";
 import {
   LineChart,
   Line,
@@ -32,6 +35,8 @@ interface HomeScreenProps {
   onStartVoice: () => void;
   onOpenSupport?: () => void;
   onOpenWellness?: () => void;
+  profile?: CitizenProfile | null;
+  nickname?: string;
 }
 
 function getMobileGreeting(): string {
@@ -47,9 +52,12 @@ export default function HomeScreen({
   onStartVoice,
   onOpenSupport,
   onOpenWellness,
+  profile = null,
+  nickname,
 }: HomeScreenProps) {
   const [user, setUser] = useState<any>(null);
   const [latestCheckIn, setLatestCheckIn] = useState<any>(null);
+  const [history, setHistory] = useState<{ risk_score: number; created_at: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showToolkit, setShowToolkit] = useState(false);
@@ -63,6 +71,7 @@ export default function HomeScreen({
           checkInsService.getCheckInHistory(userId),
         ]);
         setUser(userData);
+        if (Array.isArray(history)) setHistory(history);
         if (history && history.length > 0) {
           setLatestCheckIn(history[0]);
         }
@@ -106,7 +115,7 @@ export default function HomeScreen({
     );
   }
 
-  const firstName = user?.name ? user.name.split(" ")[0] : "Friend";
+  const firstName = nickname || (user?.name ? user.name.split(" ")[0] : "Friend");
   const score = latestCheckIn ? latestCheckIn.wellbeing_score || 50 : 0;
 
   let lastCheckedIn = "No check-ins yet";
@@ -118,7 +127,37 @@ export default function HomeScreen({
       date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   }
 
-  const hearingDays = 7;
+  const hearingDays = daysUntil(profile?.hearingDate) ?? 7;
+
+  // Real trend + check-in days from history (oldest → newest); demo data only for the seeded demo account.
+  const isDemo = userId === "11111111-1111-1111-1111-111111111111";
+  const trend = history.length
+    ? [...history]
+        .slice(0, 30)
+        .reverse()
+        .map((h) => {
+          const label = new Date(h.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+          return { date: label, label, score: h.risk_score };
+        })
+    : isDemo
+      ? mobileUserTrend
+      : [];
+  const trendDir =
+    trend.length >= 2 ? (trend[trend.length - 1].score < trend[0].score ? "down" : trend[trend.length - 1].score > trend[0].score ? "up" : "flat") : null;
+  const checkInDays = new Set(history.map((h) => new Date(h.created_at).toDateString()));
+  const last7 = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (6 - i));
+    return { label: d.toLocaleDateString("en-IN", { weekday: "narrow" }), done: checkInDays.has(d.toDateString()) };
+  });
+  let runLength = 0;
+  for (let i = 0; ; i++) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    if (checkInDays.has(d.toDateString())) runLength++;
+    else if (i > 0) break;
+    if (i > 365) break;
+  }
 
   return (
     <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-7 flex flex-col gap-5">
@@ -139,6 +178,13 @@ export default function HomeScreen({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left / Primary Column */}
         <div className="lg:col-span-7 flex flex-col gap-5">
+          <DailyPlanCard
+            userId={userId}
+            profile={profile}
+            onCheckIn={onStartCheckIn}
+            onSupport={onOpenSupport}
+            onSeeAll={onOpenWellness}
+          />
           {/* Wellbeing Hero Card */}
           <Card
             padding="lg"
@@ -219,12 +265,25 @@ export default function HomeScreen({
           <Card padding="lg">
             <div className="flex items-center justify-between mb-3">
               <p className="text-sm font-bold text-navy-950 font-display">30-Day Wellbeing Trend</p>
-              <span className="inline-flex items-center gap-1 text-xs text-safe-700 font-semibold bg-safe-50 px-2.5 py-0.5 rounded-full">
-                <TrendingDown className="w-3 h-3" /> Improving
-              </span>
+              {trendDir === "down" && (
+                <span className="inline-flex items-center gap-1 text-xs text-safe-700 font-semibold bg-safe-50 px-2.5 py-0.5 rounded-full">
+                  <TrendingDown className="w-3 h-3" /> Easing
+                </span>
+              )}
+              {trendDir === "up" && (
+                <span className="inline-flex items-center gap-1 text-xs text-risk-700 font-semibold bg-risk-50 px-2.5 py-0.5 rounded-full">
+                  Rising — be gentle with yourself
+                </span>
+              )}
             </div>
+            {trend.length < 2 ? (
+              <div className="h-[110px] rounded-2xl bg-surface border border-dashed border-slate-200 flex flex-col items-center justify-center text-center px-6">
+                <p className="text-sm font-semibold text-ink">Your trend appears after 2 check-ins</p>
+                <p className="text-xs text-slate-500 mt-0.5">Each check-in adds a point, so you can see how things change.</p>
+              </div>
+            ) : (
             <ResponsiveContainer width="100%" height={110}>
-              <LineChart data={mobileUserTrend} margin={{ top: 4, right: 4, left: -30, bottom: 0 }}>
+              <LineChart data={trend} margin={{ top: 4, right: 4, left: -30, bottom: 0 }}>
                 <XAxis
                   dataKey="label"
                   tick={{ fontSize: 10, fill: "#75807D" }}
@@ -247,13 +306,15 @@ export default function HomeScreen({
                 />
               </LineChart>
             </ResponsiveContainer>
+            )}
             <p className="text-xs text-slate-500 mt-1">Lower score indicates calmer wellbeing</p>
           </Card>
         </div>
 
         {/* Right / Side Column */}
         <div className="lg:col-span-5 flex flex-col gap-5">
-          {/* Hearing reminder */}
+          {/* Hearing reminder (hidden when the person said there's no date yet) */}
+          {!(profile?.completedAt && !profile?.hearingDate) && hearingDays >= 0 && (
           <Card padding="lg" className="border-risk-200 bg-risk-50/70">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-risk-100 text-risk-700 rounded-xl flex items-center justify-center shrink-0">
@@ -262,7 +323,8 @@ export default function HomeScreen({
               <div className="flex-1">
                 <p className="text-sm font-bold text-navy-950 font-display">Court Hearing</p>
                 <p className="text-xs text-slate-600">
-                  Next hearing in <span className="font-bold text-risk-700">{hearingDays} days</span> — Sep 18, 2026
+                  Next hearing in <span className="font-bold text-risk-700">{hearingDays} days</span> —{" "}
+                  {(profile?.hearingDate ? new Date(profile.hearingDate) : new Date(Date.now() + hearingDays * 86_400_000)).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                 </p>
               </div>
             </div>
@@ -278,38 +340,43 @@ export default function HomeScreen({
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </Card>
+          )}
 
-          {/* Check-in streak */}
+          {/* Check-in days (real) */}
           <Card padding="lg">
             <div className="flex items-center justify-between mb-3">
               <p className="text-sm font-bold text-navy-950 font-display inline-flex items-center gap-1.5">
                 <Flame className="w-4 h-4 text-risk-600" />
-                Your Check-in Streak
+                Check-in days
               </p>
-              <span className="text-xs text-slate-500 font-medium">34 sessions</span>
+              <span className="text-xs text-slate-500 font-medium">{history.length} total</span>
             </div>
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 bg-risk-50 border border-risk-200 rounded-xl flex items-center justify-center">
-                <span className="text-2xl font-bold font-display text-risk-600 tabular-nums">12</span>
+                <span className="text-2xl font-bold font-display text-risk-600 tabular-nums">{last7.filter((d) => d.done).length}</span>
               </div>
               <div>
-                <p className="text-sm font-semibold text-navy-950">12 Days in a Row</p>
-                <p className="text-xs text-slate-500">Every small check-in counts</p>
+                <p className="text-sm font-semibold text-navy-950">
+                  {history.length === 0
+                    ? "Your first check-in starts this"
+                    : runLength > 1
+                      ? `${runLength} days in a row`
+                      : `${last7.filter((d) => d.done).length} of the last 7 days`}
+                </p>
+                <p className="text-xs text-slate-500">Missing a day is okay — coming back is what counts</p>
               </div>
             </div>
             <div className="flex gap-2 mt-4">
-              {["M", "T", "W", "T", "F", "S", "S"].map((day, i) => (
+              {last7.map((d, i) => (
                 <div key={i} className="flex flex-col items-center gap-1 flex-1">
                   <div
                     className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                      i < 6
-                        ? "bg-safe-100 text-safe-700 ring-1 ring-inset ring-safe-200"
-                        : "bg-slate-100 text-slate-400"
+                      d.done ? "bg-safe-100 text-safe-700 ring-1 ring-inset ring-safe-200" : "bg-slate-100 text-slate-400"
                     }`}
                   >
-                    {i < 6 ? "✓" : "–"}
+                    {d.done ? "✓" : "–"}
                   </div>
-                  <span className="text-[11px] text-slate-400 font-medium">{day}</span>
+                  <span className="text-[11px] text-slate-400 font-medium">{d.label}</span>
                 </div>
               ))}
             </div>

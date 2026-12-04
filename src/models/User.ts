@@ -1,5 +1,22 @@
 import mongoose, { Schema, type Document, type Model, type Types } from 'mongoose';
 
+export interface IUserProfile {
+  nickname?: string;
+  ageRange?: string;
+  gender?: string;
+  goals?: string[];
+  stressors?: string[];
+  sleep?: string;
+  phq4?: number[];
+  supportPeople?: string[];
+  trustedContactName?: string;
+  trustedContactPhone?: string;
+  hearingDate?: string | null;
+  copingPrefs?: string[];
+  checkInTime?: string;
+  completedAt?: string;
+}
+
 export interface IUser extends Document {
   externalId: string;
   email?: string;
@@ -11,6 +28,10 @@ export interface IUser extends Document {
   caseId?: Types.ObjectId | null;
   consentGiven: boolean;
   consentDate?: Date | null;
+  /** false = signed up but has not confirmed the email code yet. Undefined on legacy accounts (treated as verified). */
+  emailVerified?: boolean;
+  profile?: IUserProfile;
+  onboardingCompleted?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -27,6 +48,9 @@ const UserSchema = new Schema<IUser>(
     caseId: { type: Schema.Types.ObjectId, ref: 'Case', default: null },
     consentGiven: { type: Boolean, default: false },
     consentDate: { type: Date, default: null },
+    emailVerified: { type: Boolean },
+    profile: { type: Schema.Types.Mixed, default: undefined },
+    onboardingCompleted: { type: Boolean },
   },
   { timestamps: true }
 );

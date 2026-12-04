@@ -25,10 +25,12 @@ import TrendsScreen from "./screens/TrendsScreen";
 import SupportScreen from "./screens/SupportScreen";
 import ProfileScreen from "./screens/ProfileScreen";
 import NotificationsScreen from "./screens/NotificationsScreen";
+import OnboardingQuestionnaire from "./screens/OnboardingQuestionnaire";
 import type { CitizenAuthUser } from "../services/users";
+import { setTaskDone } from "../lib/carePlan";
 
 type Tab = "home" | "checkin" | "wellness" | "support" | "profile";
-type OverlayScreen = "voice" | "questionnaire" | "trends" | "notifications" | null;
+type OverlayScreen = "voice" | "questionnaire" | "trends" | "notifications" | "personalise" | null;
 
 const bottomTabs = [
   { id: "home" as Tab, label: "Home", Icon: Home },
@@ -60,12 +62,22 @@ export default function MobileShell({
   );
   const [userName, setUserName] = useState<string>(initialUser?.name || "Priya Sharma");
   const [unreadCount, setUnreadCount] = useState<number>(1);
+  const [user, setUser] = useState<CitizenAuthUser | null>(initialUser ?? null);
+
+  const updateUser = (next: CitizenAuthUser) => {
+    setUser(next);
+    if (next.name) setUserName(next.name);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("mindsafe_citizen_user", JSON.stringify(next));
+    }
+  };
 
   useEffect(() => {
     if (initialUser?.id) {
       setUserId(initialUser.id);
       if (initialUser.email) setUserEmail(initialUser.email);
       if (initialUser.name) setUserName(initialUser.name);
+      setUser(initialUser);
       setOnboardingStep(4);
       return;
     }
@@ -78,6 +90,7 @@ export default function MobileShell({
         setUserId(saved.id);
         if (saved.email) setUserEmail(saved.email);
         if (saved.name) setUserName(saved.name);
+        setUser(saved);
         if (saved.consent_given) {
           setOnboardingStep(4);
         }
@@ -91,6 +104,7 @@ export default function MobileShell({
     setUserId(authUser.id);
     setUserEmail(authUser.email || "");
     setUserName(authUser.name || "Member");
+    setUser(authUser);
     if (authUser.language && typeof window !== "undefined") {
       window.localStorage.setItem("mindsafe_language", authUser.language);
     }
@@ -123,8 +137,17 @@ export default function MobileShell({
     );
   }
 
+  // ─── First-time personalisation (new accounts only) ───────────────────────────
+  if (user && user.onboarding_completed === false) {
+    return <OnboardingQuestionnaire user={user} onDone={updateUser} />;
+  }
+
   // ─── Responsive Citizen Web + Mobile App Shell ────────────────────────────────
   const closeOverlay = () => setOverlay(null);
+  const completeCheckIn = () => {
+    setTaskDone(userId, "checkin", true);
+    setOverlay(null);
+  };
 
   const selectTab = (nextTab: Tab) => {
     setOverlay(null);
@@ -136,7 +159,7 @@ export default function MobileShell({
       return (
         <VoiceCheckIn
           userId={userId}
-          onComplete={closeOverlay}
+          onComplete={completeCheckIn}
           onBack={closeOverlay}
           onOpenSupport={() => {
             closeOverlay();
@@ -149,7 +172,7 @@ export default function MobileShell({
       return (
         <QuestionnaireScreen
           userId={userId}
-          onComplete={closeOverlay}
+          onComplete={completeCheckIn}
           onBack={closeOverlay}
           onOpenSupport={() => {
             closeOverlay();
@@ -160,6 +183,19 @@ export default function MobileShell({
     }
     if (overlay === "trends") {
       return <TrendsScreen userId={userId} onBack={closeOverlay} />;
+    }
+    if (overlay === "personalise" && user) {
+      return (
+        <OnboardingQuestionnaire
+          user={user}
+          editing
+          onCancel={closeOverlay}
+          onDone={(next) => {
+            updateUser(next);
+            closeOverlay();
+          }}
+        />
+      );
     }
     if (overlay === "notifications") {
       return (
@@ -178,6 +214,8 @@ export default function MobileShell({
           onStartVoice={() => setOverlay("voice")}
           onOpenSupport={() => setTab("support")}
           onOpenWellness={() => setTab("wellness")}
+          profile={user?.profile ?? null}
+          nickname={user?.profile?.nickname}
         />
       );
     }
@@ -186,14 +224,23 @@ export default function MobileShell({
         <CheckInMenuScreen
           onStartText={() => setOverlay("questionnaire")}
           onStartVoice={() => setOverlay("voice")}
+          userId={userId}
+          profile={user?.profile ?? null}
         />
       );
     }
     if (tab === "wellness") {
-      return <ActivitiesScreen onStartCheckIn={() => setOverlay("questionnaire")} />;
+      return (
+        <ActivitiesScreen
+          onStartCheckIn={() => setOverlay("questionnaire")}
+          userId={userId}
+          profile={user?.profile ?? null}
+          onOpenSupport={() => setTab("support")}
+        />
+      );
     }
     if (tab === "support") {
-      return <SupportScreen />;
+      return <SupportScreen profile={user?.profile ?? null} />;
     }
     return (
       <ProfileScreen
@@ -201,6 +248,8 @@ export default function MobileShell({
         userEmail={userEmail}
         onOpenTrends={() => setOverlay("trends")}
         onOpenNotifications={() => setOverlay("notifications")}
+        user={user}
+        onPersonalise={() => setOverlay("personalise")}
         onLogout={() => {
           setOverlay(null);
           setTab("home");
@@ -214,7 +263,7 @@ export default function MobileShell({
     );
   };
 
-  const isFocusedCheckIn = overlay === "voice" || overlay === "questionnaire";
+  const isFocusedCheckIn = overlay === "voice" || overlay === "questionnaire" || overlay === "personalise";
 
   return (
     <div className="relative flex h-full w-full bg-surface overflow-hidden">
