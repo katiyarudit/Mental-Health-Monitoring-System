@@ -141,237 +141,243 @@ export default function SupportScreen() {
   ];
 
   return (
-    <div className="flex flex-col gap-4 pb-6">
+    <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-7 flex flex-col gap-5">
       {/* Header */}
-      <div className="px-5 pt-5">
-        <h1 className="text-2xl font-bold font-display text-navy-950">Support &amp; Help</h1>
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-bold font-display text-navy-950">Support &amp; Help</h1>
         <p className="text-sm text-slate-600 mt-1">You are not alone. Help is always available.</p>
       </div>
 
-      {/* Emergency CTA */}
-      <div className="px-5">
-        <button
-          onClick={() => setShowEmergency(true)}
-          className="w-full bg-critical-600 hover:bg-critical-700 text-white rounded-2xl p-4 flex items-center gap-3.5 transition-smooth shadow-lg shadow-critical-600/20 cursor-pointer"
-        >
-          <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center shrink-0">
-            <PhoneCall className="w-5 h-5 text-white" />
-          </div>
-          <div className="text-left">
-            <p className="text-base font-bold font-display">Emergency Help</p>
-            <p className="text-xs text-rose-100">Tap if you need immediate assistance</p>
-          </div>
-          <ArrowRight className="w-5 h-5 ml-auto" />
-        </button>
-      </div>
-
-      {/* Calming & Grounding Toolkit CTA */}
-      <div className="px-5">
-        <Card padding="md" className="bg-safe-50 border-safe-200">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-10 h-10 bg-safe-100 text-safe-700 rounded-xl flex items-center justify-center shrink-0">
-              <Wind className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-sm font-bold font-display text-navy-950">Calming &amp; Grounding Toolkit</p>
-              <p className="text-xs text-slate-600">Guided breathing timer &amp; 5-4-3-2-1 grounding</p>
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Button
-              variant="primary"
-              size="sm"
-              className="flex-1"
-              onClick={() => {
-                setToolkitTab("breathing");
-                setShowToolkit(true);
-              }}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="lg:col-span-6 flex flex-col gap-5">
+          {/* Emergency CTA */}
+          <div>
+            <button
+              onClick={() => setShowEmergency(true)}
+              className="w-full bg-critical-600 hover:bg-critical-700 text-white rounded-2xl p-4 flex items-center gap-3.5 transition-smooth shadow-lg shadow-critical-600/20 cursor-pointer"
             >
-              <Wind className="w-3.5 h-3.5" />
-              Breathing
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="flex-1"
-              onClick={() => {
-                setToolkitTab("grounding");
-                setShowToolkit(true);
-              }}
-            >
-              <Hand className="w-3.5 h-3.5" />
-              5-4-3-2-1
-            </Button>
-          </div>
-        </Card>
-      </div>
-
-      {/* Personal Safety Plan */}
-      <div className="px-5">
-        <Card padding="md" className="bg-white border-slate-200/80" hoverable onClick={() => setShowSafetyPlan(true)}>
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-navy-50 text-navy-700 rounded-xl flex items-center justify-center shrink-0">
-                <Shield className="w-5 h-5" />
+              <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center shrink-0">
+                <PhoneCall className="w-5 h-5 text-white" />
               </div>
-              <div>
-                <p className="text-sm font-bold font-display text-navy-950">Personal Safety Plan</p>
-                <p className="text-xs text-slate-600">Trusted contact, safe place &amp; quick call</p>
+              <div className="text-left">
+                <p className="text-base font-bold font-display">Emergency Help</p>
+                <p className="text-xs text-rose-100">Tap if you need immediate assistance</p>
               </div>
-            </div>
-            <span className="inline-flex items-center gap-1 text-xs font-bold text-navy-700 bg-navy-50 px-3 py-1.5 rounded-xl shrink-0">
-              Open <ArrowRight className="w-3 h-3" />
-            </span>
+              <ArrowRight className="w-5 h-5 ml-auto" />
+            </button>
           </div>
-        </Card>
-      </div>
 
-      {/* Counsellor card */}
-      <div className="px-5">
-        <Card padding="md" className="bg-navy-50/70 border-navy-100">
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-12 h-12 bg-navy-700 rounded-xl flex items-center justify-center text-white font-bold font-display text-base">
-              MI
-            </div>
-            <div>
-              <p className="text-sm font-bold font-display text-navy-950">Dr. Meera Iyer</p>
-              <p className="text-xs text-slate-600">Your Assigned Counsellor</p>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <span className="w-2 h-2 rounded-full bg-safe-500" />
-                <span className="text-xs text-safe-700 font-semibold">Available today</span>
-              </div>
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Button
-              variant="primary"
-              size="md"
-              className="flex-1"
-              onClick={() => {
-                setContactAction("menu");
-                setContactConfirmation(null);
-                setShowContact(true);
-              }}
-            >
-              <PhoneCall className="w-4 h-4" />
-              Call Now
-            </Button>
-            <Button
-              variant="secondary"
-              size="md"
-              className="flex-1"
-              onClick={() => {
-                setContactAction("message");
-                setContactConfirmation(null);
-                setShowContact(true);
-              }}
-            >
-              <MessageSquare className="w-4 h-4" />
-              Message
-            </Button>
-          </div>
-          <p className="text-xs text-slate-500 mt-2.5 text-center">
-            Next scheduled session: Fri, Sep 6 at 11:00 AM
-          </p>
-        </Card>
-      </div>
-
-      {/* Crisis resources */}
-      <div className="px-5">
-        <SectionHeader title="Crisis Resources" subtitle="Free and confidential helplines" />
-        <div className="space-y-2">
-          {resources.map(({ Icon, title, subtitle, number, color, iconCls }) => (
-            <Card key={number} padding="md" className={color} hoverable>
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${iconCls}`}>
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-navy-950 font-display">{title}</p>
-                    <p className="text-xs text-slate-600">{subtitle}</p>
-                  </div>
+          {/* Calming & Grounding Toolkit CTA */}
+          <div>
+            <Card padding="md" className="bg-safe-50 border-safe-200">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 bg-safe-100 text-safe-700 rounded-xl flex items-center justify-center shrink-0">
+                  <Wind className="w-5 h-5" />
                 </div>
-                <a
-                  href={`tel:${number}`}
-                  className="shrink-0 font-mono-data text-xs font-bold text-navy-800 bg-white px-3 py-1.5 rounded-xl border border-navy-200 hover:bg-navy-700 hover:text-white transition-smooth"
+                <div>
+                  <p className="text-sm font-bold font-display text-navy-950">Calming &amp; Grounding Toolkit</p>
+                  <p className="text-xs text-slate-600">Guided breathing timer &amp; 5-4-3-2-1 grounding</p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  className="flex-1"
+                  onClick={() => {
+                    setToolkitTab("breathing");
+                    setShowToolkit(true);
+                  }}
                 >
-                  {number}
-                </a>
+                  <Wind className="w-3.5 h-3.5" />
+                  Breathing
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex-1"
+                  onClick={() => {
+                    setToolkitTab("grounding");
+                    setShowToolkit(true);
+                  }}
+                >
+                  <Hand className="w-3.5 h-3.5" />
+                  5-4-3-2-1
+                </Button>
               </div>
             </Card>
-          ))}
-        </div>
-      </div>
+          </div>
 
-      {/* Self-help */}
-      <div className="px-5">
-        <SectionHeader title="Self-care Resources" subtitle="Guides and coping exercises" />
-        <div className="space-y-2">
-          {articles.map((a) => {
-            const Icon = a.Icon;
-            return (
-              <Card key={a.title} padding="md" hoverable onClick={() => setActiveArticle(a)}>
+          {/* Personal Safety Plan */}
+          <div>
+            <Card padding="md" className="bg-white border-slate-200/80" hoverable onClick={() => setShowSafetyPlan(true)}>
+              <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-slate-100 text-navy-700 flex items-center justify-center shrink-0">
-                    <Icon className="w-4 h-4" />
+                  <div className="w-10 h-10 bg-navy-50 text-navy-700 rounded-xl flex items-center justify-center shrink-0">
+                    <Shield className="w-5 h-5" />
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-navy-950 font-display truncate">{a.title}</p>
-                    <p className="text-xs text-slate-500">{a.time}</p>
+                  <div>
+                    <p className="text-sm font-bold font-display text-navy-950">Personal Safety Plan</p>
+                    <p className="text-xs text-slate-600">Trusted contact, safe place &amp; quick call</p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
                 </div>
-              </Card>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Case info */}
-      <div className="px-5">
-        <Card padding="md" className="border-slate-200/80 bg-white">
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">Your Case</p>
-          <div className="space-y-2">
-            <div className="flex justify-between">
-              <span className="text-xs text-slate-500">Case Number</span>
-              <span className="text-xs font-mono-data font-semibold text-navy-800">MH-2026-0041</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-xs text-slate-500">Court</span>
-              <span className="text-xs font-semibold text-navy-950">Family Court, Mumbai</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-xs text-slate-500">Next Hearing</span>
-              <span className="text-xs font-semibold text-risk-700">Sep 18, 2026</span>
-            </div>
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-navy-700 bg-navy-50 px-3 py-1.5 rounded-xl shrink-0">
+                  Open <ArrowRight className="w-3 h-3" />
+                </span>
+              </div>
+            </Card>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowCaseSummary(true)}
-            className="inline-flex items-center gap-1 text-xs text-navy-700 font-semibold mt-3 hover:underline cursor-pointer"
-          >
-            <span>View full case details</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </Card>
-      </div>
 
-      {/* Privacy note */}
-      <div className="px-5">
-        <Card padding="md" className="bg-navy-950 border-0 text-white">
-          <div className="flex items-start gap-3">
-            <div className="w-9 h-9 rounded-xl bg-white/10 text-safe-400 flex items-center justify-center shrink-0">
-              <Lock className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-sm font-bold font-display mb-1">Your Privacy is Protected</p>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                Your check-ins and personal details are encrypted. Only your assigned counsellor can view your summaries, and nothing is shared without explicit consent.
+          {/* Counsellor card */}
+          <div>
+            <Card padding="md" className="bg-navy-50/70 border-navy-100">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-12 h-12 bg-navy-700 rounded-xl flex items-center justify-center text-white font-bold font-display text-base">
+                  MI
+                </div>
+                <div>
+                  <p className="text-sm font-bold font-display text-navy-950">Dr. Meera Iyer</p>
+                  <p className="text-xs text-slate-600">Your Assigned Counsellor</p>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <span className="w-2 h-2 rounded-full bg-safe-500" />
+                    <span className="text-xs text-safe-700 font-semibold">Available today</span>
+                  </div>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="primary"
+                  size="md"
+                  className="flex-1"
+                  onClick={() => {
+                    setContactAction("menu");
+                    setContactConfirmation(null);
+                    setShowContact(true);
+                  }}
+                >
+                  <PhoneCall className="w-4 h-4" />
+                  Call Now
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  className="flex-1"
+                  onClick={() => {
+                    setContactAction("message");
+                    setContactConfirmation(null);
+                    setShowContact(true);
+                  }}
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  Message
+                </Button>
+              </div>
+              <p className="text-xs text-slate-500 mt-2.5 text-center">
+                Next scheduled session: Fri, Sep 6 at 11:00 AM
               </p>
+            </Card>
+          </div>
+        </div>
+
+        <div className="lg:col-span-6 flex flex-col gap-5">
+          {/* Crisis resources */}
+          <div>
+            <SectionHeader title="Crisis Resources" subtitle="Free and confidential helplines" />
+            <div className="space-y-2">
+              {resources.map(({ Icon, title, subtitle, number, color, iconCls }) => (
+                <Card key={number} padding="md" className={color} hoverable>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${iconCls}`}>
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold text-navy-950 font-display">{title}</p>
+                        <p className="text-xs text-slate-600">{subtitle}</p>
+                      </div>
+                    </div>
+                    <a
+                      href={`tel:${number}`}
+                      className="shrink-0 font-mono-data text-xs font-bold text-navy-800 bg-white px-3 py-1.5 rounded-xl border border-navy-200 hover:bg-navy-700 hover:text-white transition-smooth"
+                    >
+                      {number}
+                    </a>
+                  </div>
+                </Card>
+              ))}
             </div>
           </div>
-        </Card>
+
+          {/* Self-help */}
+          <div>
+            <SectionHeader title="Self-care Resources" subtitle="Guides and coping exercises" />
+            <div className="space-y-2">
+              {articles.map((a) => {
+                const Icon = a.Icon;
+                return (
+                  <Card key={a.title} padding="md" hoverable onClick={() => setActiveArticle(a)}>
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-slate-100 text-navy-700 flex items-center justify-center shrink-0">
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-navy-950 font-display truncate">{a.title}</p>
+                        <p className="text-xs text-slate-500">{a.time}</p>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Case info */}
+          <div>
+            <Card padding="md" className="border-slate-200/80 bg-white">
+              <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">Your Case</p>
+              <div className="space-y-2">
+                <div className="flex justify-between">
+                  <span className="text-xs text-slate-500">Case Number</span>
+                  <span className="text-xs font-mono-data font-semibold text-navy-800">MH-2026-0041</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-xs text-slate-500">Court</span>
+                  <span className="text-xs font-semibold text-navy-950">Family Court, Mumbai</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-xs text-slate-500">Next Hearing</span>
+                  <span className="text-xs font-semibold text-risk-700">Sep 18, 2026</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCaseSummary(true)}
+                className="inline-flex items-center gap-1 text-xs text-navy-700 font-semibold mt-3 hover:underline cursor-pointer"
+              >
+                <span>View full case details</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </Card>
+          </div>
+
+          {/* Privacy note */}
+          <div>
+            <Card padding="md" className="bg-navy-950 border-0 text-white">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-white/10 text-safe-400 flex items-center justify-center shrink-0">
+                  <Lock className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold font-display mb-1">Your Privacy is Protected</p>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    Your check-ins and personal details are encrypted. Only your assigned counsellor can view your summaries, and nothing is shared without explicit consent.
+                  </p>
+                </div>
+              </div>
+            </Card>
+          </div>
+        </div>
       </div>
 
       {/* Emergency Modal */}

@@ -1,6 +1,15 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import {
+  ShieldCheck,
+  CheckCircle2,
+  PhoneCall,
+  Pencil,
+  MapPin,
+  AlertTriangle,
+  Wind,
+} from "lucide-react";
 import { Button, Card, Modal } from "../../components/ds";
 
 interface SafetyPlanModalProps {
@@ -54,15 +63,19 @@ export default function SafetyPlanModal({ open, onClose }: SafetyPlanModalProps)
   };
 
   return (
-    <Modal open={open} onClose={onClose} title="🛡️ Personal Safety Plan" maxWidth="max-w-md">
+    <Modal open={open} onClose={onClose} title="Personal Safety Plan" maxWidth="max-w-md">
       <div className="space-y-4">
-        <p className="text-xs text-slate-500 leading-relaxed">
-          Stored privately on this device so you can access your trusted contacts and grounding steps anytime, even offline.
-        </p>
+        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-navy-50/70 border border-navy-100">
+          <ShieldCheck className="w-4 h-4 text-navy-700 shrink-0 mt-0.5" />
+          <p className="text-xs text-slate-600 leading-relaxed">
+            Stored privately on this device so you can reach trusted contacts and calming steps anytime, even offline.
+          </p>
+        </div>
 
         {savedBanner && (
-          <div className="p-2.5 rounded-xl bg-safe-50 border border-safe-200 text-xs font-semibold text-safe-700">
-            ✅ Safety plan saved privately on your device.
+          <div className="flex items-center gap-2 p-2.5 rounded-xl bg-safe-50 border border-safe-200 text-xs font-semibold text-safe-700">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>Safety plan saved privately on your device.</span>
           </div>
         )}
 
@@ -131,36 +144,47 @@ export default function SafetyPlanModal({ open, onClose }: SafetyPlanModalProps)
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-wider text-safe-700">Trusted Contact</p>
-                  <p className="text-sm font-bold text-navy-900 mt-0.5">{plan.trustedName}</p>
+                  <p className="text-sm font-bold text-navy-950 mt-0.5">{plan.trustedName}</p>
                   <p className="text-xs font-mono-data text-slate-600">{plan.trustedPhone}</p>
                 </div>
                 <a
                   href={`tel:${plan.trustedPhone}`}
-                  className="px-3 py-2 rounded-xl bg-safe-600 hover:bg-safe-700 text-white text-xs font-bold transition-smooth"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-safe-600 hover:bg-safe-700 text-white text-xs font-bold transition-smooth"
                 >
-                  📞 Call
+                  <PhoneCall className="w-3.5 h-3.5" />
+                  Call
                 </a>
               </div>
             </Card>
 
-            <Card padding="md" className="bg-slate-50 border-slate-200 space-y-2.5">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Safe Place</p>
-                <p className="text-xs text-navy-900 font-semibold mt-0.5">{plan.safePlace}</p>
+            <Card padding="md" className="bg-slate-50 border-slate-200 space-y-3">
+              <div className="flex items-start gap-2.5">
+                <MapPin className="w-4 h-4 text-navy-600 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Safe Place</p>
+                  <p className="text-xs text-navy-950 font-semibold mt-0.5">{plan.safePlace}</p>
+                </div>
               </div>
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Warning Signs</p>
-                <p className="text-xs text-slate-700 mt-0.5 leading-relaxed">{plan.warningSigns}</p>
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle className="w-4 h-4 text-risk-600 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Warning Signs</p>
+                  <p className="text-xs text-slate-700 mt-0.5 leading-relaxed">{plan.warningSigns}</p>
+                </div>
               </div>
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Calming Steps</p>
-                <p className="text-xs text-slate-700 mt-0.5 leading-relaxed">{plan.calmingSteps}</p>
+              <div className="flex items-start gap-2.5">
+                <Wind className="w-4 h-4 text-safe-600 shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Calming Steps</p>
+                  <p className="text-xs text-slate-700 mt-0.5 leading-relaxed">{plan.calmingSteps}</p>
+                </div>
               </div>
             </Card>
 
             <div className="flex gap-2">
               <Button type="button" variant="secondary" size="md" className="flex-1" onClick={() => setEditing(true)}>
-                ✏️ Edit Safety Plan
+                <Pencil className="w-3.5 h-3.5" />
+                Edit Safety Plan
               </Button>
               <Button type="button" variant="outline" size="md" onClick={onClose}>
                 Close

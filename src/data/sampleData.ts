@@ -342,65 +342,164 @@ export const weeklyCheckIns = [
   { day: "Sun", completed: 22, missed: 4 },
 ];
 
-export const questions = [
+export interface QuestionOption {
+  label: string;
+  sublabel: string;
+  emoji: string;
+  value: number;
+}
+
+export interface DailyQuestion {
+  id: string;
+  domain: "mood" | "sleep" | "safety" | "social_support" | "legal_anxiety";
+  category: string;
+  accent: "indigo" | "violet" | "emerald" | "sky" | "amber";
+  text: string;
+  hint: string;
+  options: QuestionOption[];
+}
+
+export const questions: DailyQuestion[] = [
   {
     id: "q1",
-    text: "How would you describe your mood today?",
-    hint: "Think about how you have been feeling overall",
+    domain: "mood",
+    category: "Mood & Energy",
+    accent: "indigo",
+    text: "How has your heart and mind been feeling today?",
+    hint: "There is no right or wrong answer — check in gently with yourself",
     options: [
-      { label: "Very Sad", emoji: "😔", value: 1 },
-      { label: "Sad", emoji: "🙁", value: 2 },
-      { label: "Okay", emoji: "😐", value: 3 },
-      { label: "Good", emoji: "🙂", value: 4 },
-      { label: "Very Good", emoji: "😊", value: 5 },
+      { label: "Very Heavy", sublabel: "Overwhelmed, low energy, or tearful", emoji: "😔", value: 1 },
+      { label: "Low", sublabel: "Noticeably down or weighed down", emoji: "🙁", value: 2 },
+      { label: "Steady", sublabel: "Getting through the day okay", emoji: "😐", value: 3 },
+      { label: "Calm & Good", sublabel: "Balanced with gentle moments of ease", emoji: "🙂", value: 4 },
+      { label: "Light & Hopeful", sublabel: "Peaceful, grounded, and energized", emoji: "😊", value: 5 },
     ],
   },
   {
     id: "q2",
-    text: "How well did you sleep last night?",
-    hint: "Think about the quality and amount of sleep",
+    domain: "sleep",
+    category: "Rest & Sleep",
+    accent: "violet",
+    text: "How restful was your sleep last night?",
+    hint: "Consider how easily you fell asleep and how rested you feel today",
     options: [
-      { label: "Very Poor", emoji: "😫", value: 1 },
-      { label: "Poor", emoji: "😴", value: 2 },
-      { label: "Fair", emoji: "😑", value: 3 },
-      { label: "Good", emoji: "😌", value: 4 },
-      { label: "Very Good", emoji: "😃", value: 5 },
+      { label: "Slept Very Little", sublabel: "Wide awake, nightmares, or exhausted", emoji: "😫", value: 1 },
+      { label: "Restless", sublabel: "Woke up several times during the night", emoji: "😴", value: 2 },
+      { label: "Fair Rest", sublabel: "Some sleep, still a little tired", emoji: "😑", value: 3 },
+      { label: "Restful", sublabel: "Slept mostly through the night", emoji: "😌", value: 4 },
+      { label: "Deeply Rested", sublabel: "Woke up calm and refreshed", emoji: "😃", value: 5 },
     ],
   },
   {
     id: "q3",
-    text: "Have you felt safe in your surroundings today?",
-    hint: "Your safety is our priority",
+    domain: "safety",
+    category: "Personal Safety",
+    accent: "emerald",
+    text: "How safe do you feel where you are staying today?",
+    hint: "Your physical and emotional safety always comes first",
     options: [
-      { label: "Not Safe", emoji: "😨", value: 1 },
-      { label: "Worried", emoji: "😟", value: 2 },
-      { label: "Somewhat", emoji: "😐", value: 3 },
-      { label: "Mostly Safe", emoji: "😊", value: 4 },
-      { label: "Fully Safe", emoji: "🛡️", value: 5 },
+      { label: "Not Safe", sublabel: "Feeling threatened or in urgent need of help", emoji: "😨", value: 1 },
+      { label: "Uneasy", sublabel: "On edge or worried about surroundings", emoji: "😟", value: 2 },
+      { label: "Somewhat Okay", sublabel: "Cautious, managing for now", emoji: "😐", value: 3 },
+      { label: "Mostly Safe", sublabel: "Comfortable and settled in my space", emoji: "😊", value: 4 },
+      { label: "Completely Safe", sublabel: "Secure, calm, and protected", emoji: "🛡️", value: 5 },
     ],
   },
   {
     id: "q4",
-    text: "Do you feel supported by your friends or family?",
-    hint: "Think about people around you",
+    domain: "social_support",
+    category: "Connection & Support",
+    accent: "sky",
+    text: "Did you feel supported by someone you trust?",
+    hint: "Family, a close friend, community worker, or your counsellor",
     options: [
-      { label: "Not at All", emoji: "😞", value: 1 },
-      { label: "Very Little", emoji: "😕", value: 2 },
-      { label: "Some Support", emoji: "😐", value: 3 },
-      { label: "Good Support", emoji: "🤝", value: 4 },
-      { label: "Very Supported", emoji: "❤️", value: 5 },
+      { label: "Alone", sublabel: "Feeling isolated with nobody to talk to", emoji: "😞", value: 1 },
+      { label: "Disconnected", sublabel: "Hard to reach out or open up today", emoji: "😕", value: 2 },
+      { label: "Some Contact", sublabel: "Had a brief conversation or message", emoji: "😐", value: 3 },
+      { label: "Supported", sublabel: "Someone listened and checked in on me", emoji: "🤝", value: 4 },
+      { label: "Warmly Cared For", sublabel: "Feeling surrounded by steady care", emoji: "❤️", value: 5 },
     ],
   },
   {
     id: "q5",
-    text: "How anxious or worried do you feel about the legal process?",
-    hint: "It is okay to feel this way — we are here to help",
+    domain: "legal_anxiety",
+    category: "Court & Legal Stress",
+    accent: "amber",
+    text: "How heavy do court dates or legal worries feel right now?",
+    hint: "Upcoming hearings can bring extra stress — sharing helps us prepare support",
     options: [
-      { label: "Very Anxious", emoji: "😰", value: 1 },
-      { label: "Quite Worried", emoji: "😟", value: 2 },
-      { label: "Somewhat", emoji: "😐", value: 3 },
-      { label: "Manageable", emoji: "😌", value: 4 },
-      { label: "Not Worried", emoji: "😊", value: 5 },
+      { label: "Very Anxious", sublabel: "Constant dread or panic about court", emoji: "😰", value: 1 },
+      { label: "Quite Worried", sublabel: "Legal thoughts keep coming back today", emoji: "😟", value: 2 },
+      { label: "On My Mind", sublabel: "Thinking about it, still coping okay", emoji: "😐", value: 3 },
+      { label: "Manageable", sublabel: "Prepared and taking one step at a time", emoji: "😌", value: 4 },
+      { label: "Calm & Ready", sublabel: "Feeling supported and at ease about it", emoji: "😊", value: 5 },
     ],
+  },
+];
+
+export const WELLNESS_AFFIRMATIONS: Array<{ quote: string; focus: string }> = [
+  {
+    quote: "You have already survived every hard day that led you here. Taking a slow breath is enough for this moment.",
+    focus: "Strength & Steadiness",
+  },
+  {
+    quote: "Feelings before a court date are normal waves — they rise, peak, and pass. You do not have to carry them alone.",
+    focus: "Pre-Hearing Calm",
+  },
+  {
+    quote: "Small routines — warm water, steady breathing, reaching out once — quietly rebuild your peace of mind.",
+    focus: "Gentle Care",
+  },
+  {
+    quote: "Your voice, your safety, and your recovery matter today just as much as any legal outcome.",
+    focus: "Self-Worth",
+  },
+  {
+    quote: "Progress isn't a straight line. Checking in even on tired days is an act of real courage.",
+    focus: "Daily Resilience",
+  },
+];
+
+export const DAILY_MICRO_ACTIVITIES: Array<{
+  id: string;
+  title: string;
+  subtitle: string;
+  duration: string;
+  kind: "body" | "checkin" | "breath" | "mind" | "rest";
+}> = [
+  {
+    id: "water-stretch",
+    title: "2-min gentle shoulder stretch & water",
+    subtitle: "Unclench your jaw, drop your shoulders, and take a slow sip of water",
+    duration: "2 min",
+    kind: "body",
+  },
+  {
+    id: "daily-checkin",
+    title: "Complete today's daily check-in",
+    subtitle: "Help your care team notice patterns early and stay connected",
+    duration: "3 min",
+    kind: "checkin",
+  },
+  {
+    id: "breathing-cycle",
+    title: "Practice 3 rounds of 4-4-6 calming breath",
+    subtitle: "Lengthening your exhale signals safety to your nervous system",
+    duration: "2 min",
+    kind: "breath",
+  },
+  {
+    id: "fresh-air",
+    title: "Step outside or sit near natural daylight",
+    subtitle: "Notice 5 calm sights and 3 gentle sounds around you",
+    duration: "10 min",
+    kind: "mind",
+  },
+  {
+    id: "evening-release",
+    title: "Evening worry release before sleep",
+    subtitle: "Write down one lingering concern so your mind can rest easier",
+    duration: "3 min",
+    kind: "rest",
   },
 ];

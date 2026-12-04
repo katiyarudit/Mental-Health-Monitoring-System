@@ -93,9 +93,9 @@ export default function TrendsScreen({ userId, onBack }: TrendsScreenProps) {
   }, [history]);
 
   return (
-    <div className="flex flex-col gap-4 pb-6">
+    <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-5 sm:py-7 flex flex-col gap-5">
       {/* Header */}
-      <div className="px-5 pt-5 flex items-center gap-3">
+      <div className="flex items-center gap-3">
         {onBack && (
           <button
             onClick={onBack}
@@ -106,13 +106,13 @@ export default function TrendsScreen({ userId, onBack }: TrendsScreenProps) {
           </button>
         )}
         <div>
-          <h1 className="text-2xl font-bold font-display text-navy-950">My Progress</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold font-display text-navy-950">My Progress</h1>
           <p className="text-sm text-slate-600 mt-0.5">Track your wellbeing over time</p>
         </div>
       </div>
 
       {/* Summary cards */}
-      <div className="px-5 grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 gap-3">
         <Card padding="sm" className="text-center bg-navy-50 border-navy-100">
           <p className="text-xl font-bold font-display text-navy-950 tabular-nums">{latest}</p>
           <p className="text-xs text-slate-600 mt-0.5">Latest Risk</p>
@@ -129,80 +129,82 @@ export default function TrendsScreen({ userId, onBack }: TrendsScreenProps) {
         </Card>
       </div>
 
-      {/* Trend chart */}
-      <div className="px-5">
-        <Card padding="md">
-          <div className="flex items-center justify-between mb-3">
-            <SectionHeader
-              title={hasLiveChart ? "Your Risk Score Trend" : "Wellbeing Score Trend"}
-              className="mb-0"
-            />
-            <div className="flex gap-1">
-              {(["7d", "30d"] as const).map((p) => (
-                <button
-                  key={p}
-                  onClick={() => setPeriod(p)}
-                  className={`text-xs px-2.5 py-1 rounded-lg font-semibold transition-smooth cursor-pointer ${
-                    period === p ? "bg-navy-700 text-white" : "bg-slate-100 text-slate-600"
-                  }`}
-                >
-                  {p}
-                </button>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Trend chart */}
+        <div className="lg:col-span-7">
+          <Card padding="lg">
+            <div className="flex items-center justify-between mb-3">
+              <SectionHeader
+                title={hasLiveChart ? "Your Risk Score Trend" : "Wellbeing Score Trend"}
+                className="mb-0"
+              />
+              <div className="flex gap-1">
+                {(["7d", "30d"] as const).map((p) => (
+                  <button
+                    key={p}
+                    onClick={() => setPeriod(p)}
+                    className={`text-xs px-2.5 py-1 rounded-lg font-semibold transition-smooth cursor-pointer ${
+                      period === p ? "bg-navy-700 text-white" : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <ResponsiveContainer width="100%" height={200}>
+              <LineChart data={data} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#64748B" }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: "#64748B" }} tickLine={false} axisLine={false} />
+                <ReferenceLine y={60} stroke="#EA580C" strokeDasharray="3 3" strokeOpacity={0.4} label={{ value: "High", position: "insideTopRight", fontSize: 9, fill: "#EA580C" }} />
+                <ReferenceLine y={40} stroke="#D97706" strokeDasharray="3 3" strokeOpacity={0.4} label={{ value: "Mod", position: "insideTopRight", fontSize: 9, fill: "#D97706" }} />
+                <Tooltip
+                  contentStyle={{ fontSize: 12, borderRadius: 10, border: "1px solid #E2E8F0", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
+                  formatter={(v) => [`${v ?? ""}`, "Risk Score"]}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="score"
+                  stroke="#1E3A8A"
+                  strokeWidth={2.5}
+                  dot={{ r: 3, fill: "#1E3A8A", strokeWidth: 0 }}
+                  activeDot={{ r: 5, fill: "#1E3A8A" }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+            <p className="text-xs text-slate-500 mt-1 text-center">Lower score = better wellbeing · Not a clinical diagnosis</p>
+          </Card>
+        </div>
+
+        {/* Domain breakdown */}
+        <div className="lg:col-span-5">
+          <Card padding="lg">
+            <p className="text-sm font-bold font-display text-navy-950 mb-4">
+              {history.length > 0 ? "Latest Wellbeing Areas" : "This Week's Areas"}
+            </p>
+            <div className="space-y-4">
+              {domainAreas.map(({ label, score, Icon }) => (
+                <div key={label}>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <div className="flex items-center gap-2">
+                      <div className="w-6 h-6 rounded-lg bg-navy-50 text-navy-700 flex items-center justify-center">
+                        <Icon className="w-3.5 h-3.5" />
+                      </div>
+                      <span className="text-sm text-slate-700 font-medium">{label}</span>
+                    </div>
+                    <span className="text-sm font-bold font-display text-navy-950 tabular-nums">{score}%</span>
+                  </div>
+                  <ProgressBar value={score} size="sm" color="#16A34A" />
+                </div>
               ))}
             </div>
-          </div>
-          <ResponsiveContainer width="100%" height={180}>
-            <LineChart data={data} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-              <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#64748B" }} tickLine={false} axisLine={false} interval="preserveStartEnd" />
-              <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: "#64748B" }} tickLine={false} axisLine={false} />
-              <ReferenceLine y={60} stroke="#EA580C" strokeDasharray="3 3" strokeOpacity={0.4} label={{ value: "High", position: "insideTopRight", fontSize: 9, fill: "#EA580C" }} />
-              <ReferenceLine y={40} stroke="#D97706" strokeDasharray="3 3" strokeOpacity={0.4} label={{ value: "Mod", position: "insideTopRight", fontSize: 9, fill: "#D97706" }} />
-              <Tooltip
-                contentStyle={{ fontSize: 12, borderRadius: 10, border: "1px solid #E2E8F0", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
-                formatter={(v) => [`${v ?? ""}`, "Risk Score"]}
-              />
-              <Line
-                type="monotone"
-                dataKey="score"
-                stroke="#1E3A8A"
-                strokeWidth={2.5}
-                dot={{ r: 3, fill: "#1E3A8A", strokeWidth: 0 }}
-                activeDot={{ r: 5, fill: "#1E3A8A" }}
-              />
-            </LineChart>
-          </ResponsiveContainer>
-          <p className="text-xs text-slate-500 mt-1 text-center">Lower score = better wellbeing · Not a clinical diagnosis</p>
-        </Card>
-      </div>
-
-      {/* Domain breakdown */}
-      <div className="px-5">
-        <Card padding="md">
-          <p className="text-sm font-bold font-display text-navy-950 mb-4">
-            {history.length > 0 ? "Latest Wellbeing Areas" : "This Week's Areas"}
-          </p>
-          <div className="space-y-4">
-            {domainAreas.map(({ label, score, Icon }) => (
-              <div key={label}>
-                <div className="flex items-center justify-between mb-1.5">
-                  <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-lg bg-navy-50 text-navy-700 flex items-center justify-center">
-                      <Icon className="w-3.5 h-3.5" />
-                    </div>
-                    <span className="text-sm text-slate-700 font-medium">{label}</span>
-                  </div>
-                  <span className="text-sm font-bold font-display text-navy-950 tabular-nums">{score}%</span>
-                </div>
-                <ProgressBar value={score} size="sm" color="#16A34A" />
-              </div>
-            ))}
-          </div>
-        </Card>
+          </Card>
+        </div>
       </div>
 
       {/* Past check-ins */}
-      <div className="px-5">
+      <div>
         <SectionHeader title="Past Check-ins" subtitle="Your recent sessions" />
 
         {loading ? (
@@ -268,7 +270,7 @@ export default function TrendsScreen({ userId, onBack }: TrendsScreenProps) {
       </div>
 
       {/* Milestone */}
-      <div className="px-5">
+      <div>
         <Card padding="md" className="bg-gradient-to-br from-navy-900 to-navy-800 border-0 text-white">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center text-amber-300 shrink-0">

@@ -16,7 +16,8 @@ export async function GET(
 
     return NextResponse.json({
       id: user.externalId || user._id.toString(),
-      phone: user.phone,
+      email: user.email ?? null,
+      phone: user.phone ?? null,
       name: user.name,
       age: user.age ?? null,
       language: user.language ?? null,

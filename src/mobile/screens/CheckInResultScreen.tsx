@@ -67,7 +67,7 @@ export default function CheckInResultScreen({
         ];
 
   return (
-    <div className="flex flex-col min-h-full bg-surface px-5 pt-7 pb-8">
+    <div className="max-w-xl mx-auto w-full flex flex-col min-h-full bg-surface px-4 sm:px-6 pt-7 pb-8">
       {/* Header */}
       <div className="flex flex-col items-center justify-center mb-6">
         <div className="w-16 h-16 bg-safe-50 text-safe-600 rounded-2xl shadow-sm flex items-center justify-center mb-4 border border-safe-200">

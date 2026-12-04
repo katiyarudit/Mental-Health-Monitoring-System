@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import {
   LayoutDashboard,
   Users,
@@ -33,7 +33,15 @@ const navItems = [
   { id: "alerts" as Page, label: "Alerts", Icon: Bell },
 ];
 
-export default function DashboardShell() {
+interface DashboardShellProps {
+  onSignOut?: () => void;
+  onSessionInvalid?: () => void;
+}
+
+export default function DashboardShell({
+  onSignOut,
+  onSessionInvalid,
+}: DashboardShellProps = {}) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [counsellor, setCounsellor] = useState<any>(null);
@@ -58,11 +66,17 @@ export default function DashboardShell() {
       });
   }, []);
 
+  const onSessionInvalidRef = useRef(onSessionInvalid);
+  useEffect(() => {
+    onSessionInvalidRef.current = onSessionInvalid;
+  }, [onSessionInvalid]);
+
   useEffect(() => {
     const token =
       typeof window !== "undefined" ? window.localStorage.getItem("mindsafe_token") : null;
     if (!token) {
       setCheckingAuth(false);
+      onSessionInvalidRef.current?.();
       return;
     }
     authService
@@ -76,6 +90,7 @@ export default function DashboardShell() {
           window.localStorage.removeItem("mindsafe_token");
         }
         setIsAuthenticated(false);
+        onSessionInvalidRef.current?.();
       })
       .finally(() => setCheckingAuth(false));
   }, []);
@@ -105,6 +120,7 @@ export default function DashboardShell() {
     setCounsellor(null);
     setIsAuthenticated(false);
     setPage("overview");
+    onSignOut?.();
   };
 
   const goToCase = (id: string) => {

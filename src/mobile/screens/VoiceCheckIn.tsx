@@ -136,7 +136,8 @@ export default function VoiceCheckIn({
   }
 
   return (
-    <div className="flex flex-col min-h-full bg-white">
+    <div className="flex flex-col min-h-full bg-surface sm:py-6">
+      <div className="flex flex-col flex-1 max-w-xl mx-auto w-full bg-white sm:rounded-3xl sm:border sm:border-slate-200/80 sm:shadow-sm">
       {/* Header */}
       <div className="flex items-center gap-3 px-5 pt-5 pb-4">
         <button
@@ -304,6 +305,7 @@ export default function VoiceCheckIn({
           </Card>
         </div>
       )}
+      </div>
     </div>
   );
 }

@@ -2,7 +2,9 @@ import mongoose, { Schema, type Document, type Model, type Types } from 'mongoos
 
 export interface IUser extends Document {
   externalId: string;
-  phone: string;
+  email?: string;
+  passwordHash?: string | null;
+  phone?: string;
   name: string;
   age?: number;
   language?: string;
@@ -16,7 +18,9 @@ export interface IUser extends Document {
 const UserSchema = new Schema<IUser>(
   {
     externalId: { type: String, required: true, unique: true, index: true },
-    phone: { type: String, required: true, unique: true, trim: true },
+    email: { type: String, unique: true, sparse: true, lowercase: true, trim: true, index: true },
+    passwordHash: { type: String, default: null },
+    phone: { type: String, unique: true, sparse: true, trim: true },
     name: { type: String, required: true, trim: true },
     age: { type: Number },
     language: { type: String },

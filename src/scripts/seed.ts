@@ -65,12 +65,12 @@ async function seed() {
   });
 
   const usersSeed = [
-    { externalId: '11111111-1111-1111-1111-111111111111', phone: '+919876543210', name: 'Priya Sharma', age: 28, language: 'English', consentGiven: true },
-    { externalId: '22222222-2222-2222-2222-222222222222', phone: '+919876543211', name: 'Kavitha Reddy', age: 34, language: 'Telugu', consentGiven: true },
-    { externalId: '33333333-3333-3333-3333-333333333333', phone: '+919876543212', name: 'Lakshmi Patel', age: 22, language: 'Tamil', consentGiven: true },
-    { externalId: '44444444-4444-4444-4444-444444444444', phone: '+919876543213', name: 'Sunita Devi', age: 45, language: 'Hindi', consentGiven: true },
-    { externalId: '55555555-5555-5555-5555-555555555555', phone: '+919876543214', name: 'Anjali Bose', age: 31, language: 'Bengali', consentGiven: true },
-    { externalId: '66666666-6666-6666-6666-666666666666', phone: '+919876543215', name: 'Rekha Gupta', age: 38, language: 'Hindi', consentGiven: true },
+    { externalId: '11111111-1111-1111-1111-111111111111', email: 'priya.sharma@mindsafe.org', passwordHash, phone: '+919876543210', name: 'Priya Sharma', age: 28, language: 'English', consentGiven: true },
+    { externalId: '22222222-2222-2222-2222-222222222222', email: 'kavitha.reddy@mindsafe.org', passwordHash, phone: '+919876543211', name: 'Kavitha Reddy', age: 34, language: 'Telugu', consentGiven: true },
+    { externalId: '33333333-3333-3333-3333-333333333333', email: 'lakshmi.patel@mindsafe.org', passwordHash, phone: '+919876543212', name: 'Lakshmi Patel', age: 22, language: 'Tamil', consentGiven: true },
+    { externalId: '44444444-4444-4444-4444-444444444444', email: 'sunita.devi@mindsafe.org', passwordHash, phone: '+919876543213', name: 'Sunita Devi', age: 45, language: 'Hindi', consentGiven: true },
+    { externalId: '55555555-5555-5555-5555-555555555555', email: 'anjali.bose@mindsafe.org', passwordHash, phone: '+919876543214', name: 'Anjali Bose', age: 31, language: 'Bengali', consentGiven: true },
+    { externalId: '66666666-6666-6666-6666-666666666666', email: 'rekha.gupta@mindsafe.org', passwordHash, phone: '+919876543215', name: 'Rekha Gupta', age: 38, language: 'Hindi', consentGiven: true },
   ];
 
   const users = await User.insertMany(

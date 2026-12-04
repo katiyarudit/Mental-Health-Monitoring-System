@@ -136,7 +136,8 @@ export default function NotificationsScreen({ userId, onBack, onUnreadChange }: 
   const visible = filter === "unread" ? notifications.filter((n) => !n.read) : notifications;
 
   return (
-    <div className="flex flex-col min-h-full bg-white">
+    <div className="max-w-3xl mx-auto w-full flex flex-col min-h-full bg-surface sm:py-5 sm:px-6">
+      <div className="flex flex-col flex-1 bg-white sm:rounded-3xl sm:border sm:border-slate-200/80 sm:shadow-sm overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-4 border-b border-slate-100">
         <div className="flex items-center gap-3">
@@ -228,6 +229,7 @@ export default function NotificationsScreen({ userId, onBack, onUnreadChange }: 
             <p className="text-xs text-slate-500 mt-1">No unread notifications right now.</p>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

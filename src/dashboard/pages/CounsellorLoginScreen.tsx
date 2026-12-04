@@ -12,15 +12,24 @@ import {
   FileCheck2,
   AlertCircle,
   Sparkles,
+  ArrowLeft,
+  HeartHandshake,
+  Monitor,
 } from "lucide-react";
 import { Button, Card } from "../../components/ds";
 import { authService } from "../../services/auth";
 
 interface Props {
   onLogin: () => void;
+  onSwitchToCitizen?: () => void;
+  onBackToLanding?: () => void;
 }
 
-export default function CounsellorLoginScreen({ onLogin }: Props) {
+export default function CounsellorLoginScreen({
+  onLogin,
+  onSwitchToCitizen,
+  onBackToLanding,
+}: Props) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState("dr.meera.iyer@wcd.gov.in");
@@ -60,7 +69,41 @@ export default function CounsellorLoginScreen({ onLogin }: Props) {
   };
 
   return (
-    <div className="min-h-full bg-surface flex items-center justify-center p-4 sm:p-8 overflow-y-auto">
+    <div className="min-h-full bg-surface flex flex-col items-center justify-center p-4 sm:p-8 overflow-y-auto">
+      {(onBackToLanding || onSwitchToCitizen) && (
+        <div className="w-full max-w-4xl mb-4 flex items-center justify-between gap-2">
+          {onBackToLanding ? (
+            <button
+              type="button"
+              onClick={onBackToLanding}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-navy-800 hover:text-navy-600 cursor-pointer transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back</span>
+            </button>
+          ) : (
+            <span />
+          )}
+
+          {onSwitchToCitizen && (
+            <div className="inline-flex items-center bg-white border border-slate-200/80 p-0.5 rounded-xl shadow-2xs">
+              <button
+                type="button"
+                onClick={onSwitchToCitizen}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-navy-900 transition-colors cursor-pointer"
+              >
+                <HeartHandshake className="w-3.5 h-3.5" />
+                Victim
+              </button>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-navy-700 text-white text-xs font-semibold">
+                <Monitor className="w-3.5 h-3.5" />
+                Counsellor
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-900/5 overflow-hidden">
         {/* Left Clinical Info Panel */}
         <div className="hidden lg:flex lg:col-span-5 bg-navy-950 text-white p-8 flex-col justify-between relative overflow-hidden">

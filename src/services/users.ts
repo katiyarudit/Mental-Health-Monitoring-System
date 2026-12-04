@@ -10,7 +10,42 @@ export interface UserNotificationItem {
   created_at: string | null;
 }
 
+export interface CitizenAuthUser {
+  id: string;
+  email: string | null;
+  phone?: string | null;
+  name: string;
+  language: string;
+  consent_given: boolean;
+  consent_date: string | null;
+}
+
+export interface CitizenAuthResponse {
+  access_token: string;
+  token_type: string;
+  user: CitizenAuthUser;
+}
+
 export const usersService = {
+  async loginWithEmail(email: string, password: string): Promise<CitizenAuthResponse> {
+    const res = await apiClient.post('/users/auth', {
+      email,
+      password,
+      mode: 'login',
+    });
+    return res.data;
+  },
+
+  async registerWithEmail(name: string, email: string, password: string): Promise<CitizenAuthResponse> {
+    const res = await apiClient.post('/users/auth', {
+      name,
+      email,
+      password,
+      mode: 'register',
+    });
+    return res.data;
+  },
+
   async getUser(userId: string) {
     const res = await apiClient.get(`/users/${userId}`);
     return res.data;
