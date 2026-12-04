@@ -1,10 +1,10 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: var(--font-noto-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-noto-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-sans: 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --color-navy-50: #EEF2FF;
   --color-navy-100: #E0E7FF;
@@ -52,7 +52,7 @@
 html,
 body {
   height: 100%;
-  font-family: var(--font-noto-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
   background-color: #F7F9FC;
   color: #0A1628;
   -webkit-font-smoothing: antialiased;
@@ -76,17 +76,17 @@ body {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
   letter-spacing: -0.015em;
   color: inherit;
 }
 
 .font-display {
-  font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 }
 
 .font-mono-data {
-  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
 }
 
 .bg-hero-grid {
