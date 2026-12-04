@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
     }
     if (!user) return NextResponse.json(generic);
 
-    const otp = await issueOtp(email, purpose);
+    const otp = await issueOtp(email, purpose, user.name);
     if (!otp.ok) {
       return NextResponse.json(
         { detail: `Please wait ${otp.retryAfter}s before asking for another code`, retry_after: otp.retryAfter },
@@ -43,6 +43,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ...generic, dev_code: otp.devCode, resend_in: otp.resendIn });
   } catch (err) {
     console.error('Request OTP error:', err);
+    if ((err as Error)?.message?.startsWith('We could not send')) {
+      return NextResponse.json({ detail: (err as Error).message }, { status: 502 });
+    }
     return NextResponse.json({ detail: 'Could not send a code right now' }, { status: 500 });
   }
 }

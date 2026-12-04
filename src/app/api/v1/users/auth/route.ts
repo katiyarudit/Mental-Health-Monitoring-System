@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
         existing.passwordHash = await hashPassword(password);
         if (name && name.trim()) existing.name = name.trim();
         await existing.save();
-        const otp = await issueOtp(email, 'verify');
+        const otp = await issueOtp(email, 'verify', existing.name);
         return NextResponse.json(
           {
             verification_required: true,
@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      const otp = await issueOtp(email, 'verify');
+      const otp = await issueOtp(email, 'verify', displayName);
       return NextResponse.json(
         {
           verification_required: true,
@@ -126,7 +126,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (user.emailVerified === false) {
-      const otp = await issueOtp(email, 'verify');
+      const otp = await issueOtp(email, 'verify', user.name);
       return NextResponse.json(
         {
           verification_required: true,
@@ -147,6 +147,9 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     console.error('User email auth error:', err);
+    if ((err as Error)?.message?.startsWith('We could not send')) {
+      return NextResponse.json({ detail: (err as Error).message }, { status: 502 });
+    }
     return NextResponse.json({ detail: 'Authentication failed' }, { status: 500 });
   }
 }

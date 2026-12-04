@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { EmailOtp, type OtpPurpose } from '@/models';
 import { sendMail } from './mailer';
+import { otpEmail } from './emailTemplates';
 
 export const OTP_TTL_MINUTES = 10;
 export const OTP_MAX_ATTEMPTS = 5;
@@ -11,18 +12,12 @@ function hashCode(email: string, code: string) {
   return crypto.createHmac('sha256', secret).update(`${email}:${code}`).digest('hex');
 }
 
-const PURPOSE_COPY: Record<OtpPurpose, { subject: string; line: string }> = {
-  verify: { subject: 'Confirm your MindSafe email', line: 'Use this code to confirm your email and finish creating your account' },
-  login: { subject: 'Your MindSafe sign-in code', line: 'Use this code to sign in to MindSafe' },
-  reset: { subject: 'Reset your MindSafe password', line: 'Use this code to set a new password' },
-};
-
 export type IssueResult =
   | { ok: true; delivered: boolean; devCode?: string; resendIn: number }
   | { ok: false; retryAfter: number };
 
 /** Creates a fresh 6-digit code (replacing any earlier one) and emails it. */
-export async function issueOtp(email: string, purpose: OtpPurpose): Promise<IssueResult> {
+export async function issueOtp(email: string, purpose: OtpPurpose, name?: string): Promise<IssueResult> {
   const existing = await EmailOtp.findOne({ email, purpose }).sort({ createdAt: -1 });
   if (existing) {
     const age = (Date.now() - existing.createdAt.getTime()) / 1000;
@@ -38,15 +33,19 @@ export async function issueOtp(email: string, purpose: OtpPurpose): Promise<Issu
     expiresAt: new Date(Date.now() + OTP_TTL_MINUTES * 60_000),
   });
 
-  const copy = PURPOSE_COPY[purpose];
-  const text = `${copy.line}: ${code}\n\nThe code expires in ${OTP_TTL_MINUTES} minutes. If you didn't ask for it, you can ignore this email.`;
-  const html = `<div style="font-family:system-ui,sans-serif;max-width:440px;margin:auto;padding:24px;color:#1A2422">
-  <h2 style="font-family:Georgia,serif;color:#245B4E;margin:0 0 12px">MindSafe</h2>
-  <p>${copy.line}:</p>
-  <p style="font-size:32px;letter-spacing:8px;font-weight:700;margin:16px 0;color:#163A34">${code}</p>
-  <p style="color:#56625F;font-size:14px">The code expires in ${OTP_TTL_MINUTES} minutes. If you didn't ask for it, you can ignore this email.</p>
-</div>`;
-  const { delivered } = await sendMail(email, copy.subject, text, html);
+  const mail = otpEmail({ code, purpose, name, minutes: OTP_TTL_MINUTES });
+  let delivered = false;
+  try {
+    ({ delivered } = await sendMail(email, mail.subject, mail.text, mail.html));
+  } catch (err) {
+    console.error('[otp] email send failed:', (err as Error).message);
+    if (process.env.NODE_ENV === 'production') {
+      // Don't leave a code nobody received; let the caller show a retryable error.
+      await EmailOtp.deleteMany({ email, purpose });
+      throw new Error('We could not send the email. Please try again in a moment.');
+    }
+    // In development, keep going and show the code on screen so the flow can still be tested.
+  }
 
   // Only expose the code to the browser in local development when no email provider is configured.
   const devCode = !delivered && process.env.NODE_ENV !== 'production' ? code : undefined;
