@@ -1,16 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
 @import 'tailwindcss';
 
 @theme {
-  --font-display: 'Plus Jakarta Sans', sans-serif;
-  --font-body: 'Noto Sans', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: var(--font-noto-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-noto-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
   --color-navy-50: #EEF2FF;
   --color-navy-100: #E0E7FF;
   --color-navy-200: #C7D2FE;
+  --color-navy-300: #A5B4FC;
+  --color-navy-400: #818CF8;
   --color-navy-500: #3B5BDB;
   --color-navy-600: #2B4AC8;
   --color-navy-700: #1E3A8A;
@@ -20,18 +20,27 @@
 
   --color-safe-50: #F0FDF4;
   --color-safe-100: #DCFCE7;
+  --color-safe-200: #BBF7D0;
+  --color-safe-300: #86EFAC;
+  --color-safe-400: #4ADE80;
   --color-safe-500: #22C55E;
   --color-safe-600: #16A34A;
   --color-safe-700: #15803D;
 
   --color-risk-50: #FFFBEB;
   --color-risk-100: #FEF3C7;
+  --color-risk-200: #FDE68A;
+  --color-risk-300: #FCD34D;
+  --color-risk-400: #FBBF24;
   --color-risk-500: #F59E0B;
   --color-risk-600: #D97706;
   --color-risk-700: #B45309;
 
   --color-critical-50: #FFF1F2;
   --color-critical-100: #FFE4E6;
+  --color-critical-200: #FECDD3;
+  --color-critical-300: #FDA4AF;
+  --color-critical-400: #FB7185;
   --color-critical-500: #F43F5E;
   --color-critical-600: #E11D48;
   --color-critical-700: #BE123C;
@@ -43,9 +52,8 @@
 html,
 body {
   height: 100%;
-  font-family: 'Noto Sans', sans-serif;
+  font-family: var(--font-noto-sans), ui-sans-serif, system-ui, sans-serif;
   background-color: #F7F9FC;
-  /* Boosted from #0D1B45 — near-black for maximum contrast on light surfaces */
   color: #0A1628;
   -webkit-font-smoothing: antialiased;
   font-size: 15px;
@@ -54,32 +62,38 @@ body {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #94A3B8 transparent;
+  scrollbar-color: #CBD5E1 transparent;
 }
 
 *::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 *::-webkit-scrollbar-thumb {
-  background: #94A3B8;
-  border-radius: 4px;
+  background: #CBD5E1;
+  border-radius: 9999px;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  /* Slightly heavier tracking for display headings */
-  letter-spacing: -0.01em;
+  font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.015em;
   color: inherit;
 }
 
 .font-display {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
 .font-mono-data {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+.bg-hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
 /* ─── High-contrast text helpers ─────────────────────────────────────

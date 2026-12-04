@@ -2,6 +2,16 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import {
+  Search,
+  Download,
+  Plus,
+  AlertTriangle,
+  CheckCircle2,
+  Table2,
+  LayoutGrid,
+  RotateCcw,
+} from "lucide-react";
+import {
   Card,
   RiskBadge,
   TrendChip,
@@ -20,6 +30,16 @@ interface CasesPageProps {
 function getBeneficiaryCode(c: Case): string {
   const suffix = c.caseNumber.split("/").pop() || c.id.split("-").pop() || c.id;
   return `BEN-${suffix}`;
+}
+
+function getStatusBadgeClass(status: Case["status"]): string {
+  if (status === "resolved") {
+    return "bg-safe-50 text-safe-700 ring-1 ring-inset ring-safe-200";
+  }
+  if (status === "monitoring") {
+    return "bg-risk-50 text-risk-700 ring-1 ring-inset ring-risk-200";
+  }
+  return "bg-navy-50 text-navy-700 ring-1 ring-inset ring-navy-200";
 }
 
 export default function CasesPage({ onSelectCase }: CasesPageProps) {
@@ -266,9 +286,10 @@ export default function CasesPage({ onSelectCase }: CasesPageProps) {
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-2xl font-bold font-display text-navy-900">All Cases</h1>
+            <h1 className="text-2xl font-bold font-display text-navy-950">All Cases</h1>
             {isLiveCaseload && (
-              <span className="text-[11px] font-bold text-safe-700 bg-safe-50 border border-safe-200 px-2.5 py-0.5 rounded-full">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-safe-700 bg-safe-50 border border-safe-200 px-2.5 py-0.5 rounded-full">
+                <span className="w-1.5 h-1.5 rounded-full bg-safe-500" />
                 Live Atlas Caseload
               </span>
             )}
@@ -277,20 +298,28 @@ export default function CasesPage({ onSelectCase }: CasesPageProps) {
             {filtered.length} of {caseList.length} cases shown
           </p>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2.5 flex-wrap">
           <Button variant="outline" size="sm" onClick={handleExportCsv}>
-            ⬇ Export CSV
+            <Download className="w-3.5 h-3.5" />
+            Export CSV
           </Button>
           <Button variant="primary" size="sm" onClick={() => setShowAddModal(true)}>
-            + Add New Case
+            <Plus className="w-4 h-4" />
+            Add New Case
           </Button>
         </div>
       </div>
 
       {feedback && (
         <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-safe-50 border border-safe-200 text-safe-700 text-sm font-medium">
-          <span>✅ {feedback}</span>
-          <button onClick={() => setFeedback(null)} className="text-xs font-bold hover:underline">
+          <span className="inline-flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            {feedback}
+          </span>
+          <button
+            onClick={() => setFeedback(null)}
+            className="text-xs font-bold hover:underline cursor-pointer"
+          >
             Dismiss
           </button>
         </div>
@@ -299,22 +328,21 @@ export default function CasesPage({ onSelectCase }: CasesPageProps) {
       {/* Filters */}
       <Card padding="md">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:flex-wrap">
-          {/* Search */}
           <div className="relative flex-1 min-w-[200px]">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search by Case ID, city, or type..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-navy-300 focus:border-navy-400 transition-smooth placeholder-slate-400 font-medium"
+              className="w-full pl-9 pr-4 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-500/20 focus:border-navy-500 transition-smooth placeholder-slate-400 font-medium"
             />
           </div>
 
           <select
             value={riskFilter}
             onChange={(e) => setRiskFilter(e.target.value as "all" | RiskLevel)}
-            className="text-sm font-medium border border-slate-200 rounded-xl px-4 py-2.5 bg-white text-slate-700 outline-none focus:border-navy-400 cursor-pointer"
+            className="text-xs sm:text-sm font-medium border border-slate-200 rounded-xl px-3.5 py-2 bg-slate-50 focus:bg-white text-slate-700 outline-none focus:border-navy-500 cursor-pointer"
           >
             <option value="all">All Risk Levels</option>
             <option value="critical">Critical</option>
@@ -328,13 +356,13 @@ export default function CasesPage({ onSelectCase }: CasesPageProps) {
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
             aria-label="Filter from date"
-            className="text-sm font-medium border border-slate-200 rounded-xl px-4 py-2.5 bg-white text-slate-700 outline-none focus:border-navy-400 cursor-pointer"
+            className="text-xs sm:text-sm font-medium border border-slate-200 rounded-xl px-3.5 py-2 bg-slate-50 focus:bg-white text-slate-700 outline-none focus:border-navy-500 cursor-pointer"
           />
 
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as "all" | Case["status"])}
-            className="text-sm font-medium border border-slate-200 rounded-xl px-4 py-2.5 bg-white text-slate-700 outline-none focus:border-navy-400 cursor-pointer"
+            className="text-xs sm:text-sm font-medium border border-slate-200 rounded-xl px-3.5 py-2 bg-slate-50 focus:bg-white text-slate-700 outline-none focus:border-navy-500 cursor-pointer"
           >
             <option value="all">All Statuses</option>
             <option value="active">Active</option>
@@ -345,7 +373,7 @@ export default function CasesPage({ onSelectCase }: CasesPageProps) {
           <select
             value={eventFilter}
             onChange={(e) => setEventFilter(e.target.value)}
-            className="text-sm font-medium border border-slate-200 rounded-xl px-4 py-2.5 bg-white text-slate-700 outline-none focus:border-navy-400 cursor-pointer"
+            className="text-xs sm:text-sm font-medium border border-slate-200 rounded-xl px-3.5 py-2 bg-slate-50 focus:bg-white text-slate-700 outline-none focus:border-navy-500 cursor-pointer"
           >
             <option value="all">All Case Types</option>
             {caseTypes.map((ct) => (
@@ -356,7 +384,7 @@ export default function CasesPage({ onSelectCase }: CasesPageProps) {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-            className="text-sm font-medium border border-slate-200 rounded-xl px-4 py-2.5 bg-white text-slate-700 outline-none focus:border-navy-400 cursor-pointer"
+            className="text-xs sm:text-sm font-medium border border-slate-200 rounded-xl px-3.5 py-2 bg-slate-50 focus:bg-white text-slate-700 outline-none focus:border-navy-500 cursor-pointer"
           >
             <option value="risk-desc">Sort: Highest Risk</option>
             <option value="risk-asc">Sort: Lowest Risk</option>
@@ -367,24 +395,31 @@ export default function CasesPage({ onSelectCase }: CasesPageProps) {
           {hasActiveFilters && (
             <button
               onClick={resetFilters}
-              className="px-3 py-2 text-xs font-semibold text-navy-700 bg-navy-50 hover:bg-navy-100 rounded-xl transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-navy-700 bg-navy-50 hover:bg-navy-100 rounded-xl transition-colors cursor-pointer"
             >
+              <RotateCcw className="w-3.5 h-3.5" />
               Reset
             </button>
           )}
 
           {/* View toggle */}
-          <div className="flex bg-slate-100 rounded-xl p-0.5 shrink-0 ml-auto">
+          <div className="flex bg-slate-100 rounded-xl p-0.5 shrink-0 ml-auto border border-slate-200/70">
             <button
               onClick={() => setView("table")}
-              className={`px-4 py-2 rounded-lg text-xs font-bold transition-smooth ${view === "table" ? "bg-white shadow-sm text-navy-900" : "text-slate-500"}`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-smooth cursor-pointer ${
+                view === "table" ? "bg-white shadow-2xs text-navy-900" : "text-slate-500 hover:text-slate-700"
+              }`}
             >
+              <Table2 className="w-3.5 h-3.5" />
               Table
             </button>
             <button
               onClick={() => setView("cards")}
-              className={`px-4 py-2 rounded-lg text-xs font-bold transition-smooth ${view === "cards" ? "bg-white shadow-sm text-navy-900" : "text-slate-500"}`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-smooth cursor-pointer ${
+                view === "cards" ? "bg-white shadow-2xs text-navy-900" : "text-slate-500 hover:text-slate-700"
+              }`}
             >
+              <LayoutGrid className="w-3.5 h-3.5" />
               Cards
             </button>
           </div>
@@ -395,11 +430,24 @@ export default function CasesPage({ onSelectCase }: CasesPageProps) {
       {view === "table" ? (
         <Card padding="lg">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px]">
+            <table className="w-full min-w-[740px]">
               <thead>
                 <tr className="border-b border-slate-100">
-                  {["Case ID", "Beneficiary", "Risk Level", "Risk Trend", "Last Check-in", "Upcoming Event", "Assigned Counsellor", "Status", "Action"].map((h) => (
-                    <th key={h} className="text-xs font-semibold text-slate-400 text-left pb-3 pr-4 uppercase tracking-wider whitespace-nowrap">
+                  {[
+                    "Case ID",
+                    "Beneficiary",
+                    "Risk Level",
+                    "Risk Trend",
+                    "Last Check-in",
+                    "Upcoming Event",
+                    "Assigned Counsellor",
+                    "Status",
+                    "Action",
+                  ].map((h) => (
+                    <th
+                      key={h}
+                      className="text-[11px] font-bold text-slate-500 text-left pb-3 pr-4 uppercase tracking-wider whitespace-nowrap"
+                    >
                       {h}
                     </th>
                   ))}
@@ -412,19 +460,23 @@ export default function CasesPage({ onSelectCase }: CasesPageProps) {
                     <tr
                       key={c.id}
                       onClick={() => onSelectCase(c.id)}
-                      className="border-b border-slate-50 hover:bg-slate-50 cursor-pointer transition-smooth"
+                      className="border-b border-slate-100/80 last:border-0 hover:bg-navy-50/40 cursor-pointer transition-smooth"
                     >
                       <td className="py-3.5 pr-4">
-                        <span className="text-xs font-mono-data text-slate-600 whitespace-nowrap">{c.caseNumber}</span>
+                        <span className="text-xs font-mono-data text-navy-800 font-semibold bg-slate-100 px-2 py-0.5 rounded whitespace-nowrap">
+                          {c.caseNumber}
+                        </span>
                       </td>
                       <td className="py-3.5 pr-4">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-500">
+                          <div className="w-8 h-8 rounded-full bg-navy-50 text-navy-700 flex items-center justify-center text-xs font-bold">
                             {benCode.replace("BEN-", "").slice(0, 2)}
                           </div>
                           <div>
-                            <p className="text-sm font-semibold text-navy-900 font-display whitespace-nowrap">{benCode}</p>
-                            <p className="text-xs text-slate-400">Anonymized · {c.city}</p>
+                            <p className="text-sm font-semibold text-navy-950 font-display whitespace-nowrap">
+                              {benCode}
+                            </p>
+                            <p className="text-xs text-slate-500">Anonymized · {c.city}</p>
                           </div>
                         </div>
                       </td>
@@ -438,16 +490,26 @@ export default function CasesPage({ onSelectCase }: CasesPageProps) {
                         <span className="text-xs text-slate-600 whitespace-nowrap">{c.lastCheckIn}</span>
                       </td>
                       <td className="py-3.5 pr-4">
-                        <span className="text-xs text-risk-700 font-semibold whitespace-nowrap">{c.hearingDate}</span>
+                        <span className="text-xs text-risk-700 font-semibold whitespace-nowrap">
+                          {c.hearingDate}
+                        </span>
                       </td>
                       <td className="py-3.5 pr-4">
-                        <span className="text-xs text-slate-600 whitespace-nowrap">{c.assignedCounsellor}</span>
+                        <span className="text-xs text-slate-600 whitespace-nowrap">
+                          {c.assignedCounsellor}
+                        </span>
                       </td>
                       <td className="py-3.5 pr-4">
-                        <span className="text-xs bg-safe-100 text-safe-700 px-2.5 py-1 rounded-full font-semibold capitalize">{c.status}</span>
+                        <span
+                          className={`text-xs px-2.5 py-1 rounded-full font-semibold capitalize ${getStatusBadgeClass(
+                            c.status
+                          )}`}
+                        >
+                          {c.status}
+                        </span>
                       </td>
                       <td className="py-3.5">
-                        <button className="text-xs font-bold text-navy-600 hover:text-navy-800 bg-navy-50 hover:bg-navy-100 px-3 py-1.5 rounded-lg transition-colors">
+                        <button className="text-xs font-bold text-navy-700 hover:text-navy-900 bg-navy-50 hover:bg-navy-100 px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
                           View Profile
                         </button>
                       </td>
@@ -457,8 +519,8 @@ export default function CasesPage({ onSelectCase }: CasesPageProps) {
                 {filtered.length === 0 && (
                   <tr>
                     <td colSpan={9} className="py-12 text-center text-slate-400">
-                      <p className="text-2xl mb-2">🔍</p>
-                      <p className="text-sm">No cases match your filters</p>
+                      <Search className="w-8 h-8 mx-auto mb-2 text-slate-300" />
+                      <p className="text-sm font-medium text-slate-600">No cases match your filters</p>
                     </td>
                   </tr>
                 )}
@@ -474,8 +536,10 @@ export default function CasesPage({ onSelectCase }: CasesPageProps) {
                 <div className="flex items-center gap-3">
                   <Avatar name={c.victimName} />
                   <div>
-                    <p className="text-sm font-bold font-display text-navy-900">{c.victimName}</p>
-                    <p className="text-xs text-slate-400">{c.victimAge} yrs · {c.city}</p>
+                    <p className="text-sm font-bold font-display text-navy-950">{c.victimName}</p>
+                    <p className="text-xs text-slate-500">
+                      {c.victimAge} yrs · {c.city}
+                    </p>
                   </div>
                 </div>
                 <RiskGauge score={c.riskScore} size={56} />
@@ -484,17 +548,19 @@ export default function CasesPage({ onSelectCase }: CasesPageProps) {
               <div className="flex flex-wrap gap-1.5 mb-3">
                 <RiskBadge level={c.riskLevel} size="sm" />
                 <TrendChip trend={c.trend} />
-                <span className="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">{c.caseType}</span>
+                <span className="text-xs bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full font-medium">
+                  {c.caseType}
+                </span>
               </div>
 
-              <div className="text-xs text-slate-500 space-y-1 border-t border-slate-100 pt-3">
+              <div className="text-xs text-slate-500 space-y-1.5 border-t border-slate-100 pt-3">
                 <div className="flex justify-between">
                   <span>Case No.</span>
-                  <span className="font-mono-data text-navy-700">{c.caseNumber}</span>
+                  <span className="font-mono-data text-navy-800 font-semibold">{c.caseNumber}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Last Check-in</span>
-                  <span>{c.lastCheckIn}</span>
+                  <span className="text-slate-700">{c.lastCheckIn}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Next Hearing</span>
@@ -503,8 +569,11 @@ export default function CasesPage({ onSelectCase }: CasesPageProps) {
               </div>
 
               {c.alertCount > 0 && (
-                <div className="mt-3 bg-critical-50 text-critical-700 text-xs font-semibold px-3 py-1.5 rounded-xl">
-                  🚨 {c.alertCount} active alert{c.alertCount > 1 ? "s" : ""}
+                <div className="mt-3 inline-flex items-center gap-1.5 bg-critical-50 text-critical-700 ring-1 ring-inset ring-critical-200 text-xs font-semibold px-3 py-1.5 rounded-xl w-full">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    {c.alertCount} active alert{c.alertCount > 1 ? "s" : ""}
+                  </span>
                 </div>
               )}
             </Card>

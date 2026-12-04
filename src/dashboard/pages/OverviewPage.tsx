@@ -2,6 +2,17 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import {
+  Users,
+  ShieldAlert,
+  AlertTriangle,
+  CheckCircle2,
+  SlidersHorizontal,
+  RotateCcw,
+  CalendarClock,
+  ChevronRight,
+  Activity,
+} from "lucide-react";
+import {
   StatCard,
   AlertCard,
   Card,
@@ -33,6 +44,13 @@ interface OverviewPageProps {
   onViewAllCases?: () => void;
 }
 
+function getTimeGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
 export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases }: OverviewPageProps) {
   const [alertList, setAlertList] = useState(alerts);
   const [districtFilter, setDistrictFilter] = useState("all");
@@ -48,6 +66,17 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
         // Offline / demo fallback: silently rely on local sample data
       });
   }, []);
+
+  const todayFormatted = useMemo(
+    () =>
+      new Date().toLocaleDateString("en-IN", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }),
+    []
+  );
 
   const districts = useMemo(
     () => Array.from(new Set(cases.map((c) => c.city))).sort(),
@@ -120,42 +149,47 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
       {/* Page title */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold font-display text-navy-900">Good morning, Counsellor</h1>
+          <h1 className="text-2xl font-bold font-display text-navy-950">
+            {getTimeGreeting()}, Counsellor
+          </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Thu, 3 Sep 2026 · {hasActiveFilters ? `${filteredCases.length} matching cases` : "All cases under your supervision"}
+            {todayFormatted} ·{" "}
+            {hasActiveFilters
+              ? `${filteredCases.length} matching cases`
+              : "All cases under your supervision"}
           </p>
         </div>
         {liveSummary && (
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-safe-50 text-safe-700 border border-safe-200">
-            <span className="w-2 h-2 rounded-full bg-safe-500" />
+          <span className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full bg-safe-50 text-safe-700 border border-safe-200">
+            <span className="w-2 h-2 rounded-full bg-safe-500 animate-pulse" />
             Live API Connected ({liveSummary.open_alerts} open alerts)
           </span>
         )}
       </div>
 
       {/* Stats row */}
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard
           label="Total Active Cases"
           value={statCounts.total}
           sub={`Across ${districts.length} districts`}
-          icon={<span className="text-xl">👥</span>}
+          icon={<Users className="w-5 h-5" />}
           color="navy"
         />
         <StatCard
           label="Critical & High Risk"
           value={statCounts.criticalAndHigh}
           sub="Requires immediate review"
-          icon={<span className="text-xl">🚨</span>}
+          icon={<ShieldAlert className="w-5 h-5" />}
           color="critical"
           trend="up"
-          trendValue={`${unresolvedAlerts.length} open alerts`}
+          trendValue={`${liveSummary?.open_alerts ?? unresolvedAlerts.length} open alerts`}
         />
         <StatCard
           label="Needs Attention"
           value={statCounts.moderate}
           sub="Monitoring closely (Moderate)"
-          icon={<span className="text-xl">⚠️</span>}
+          icon={<AlertTriangle className="w-5 h-5" />}
           color="risk"
           trend="neutral"
           trendValue="Pre-hearing watch"
@@ -164,23 +198,23 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
           label="Stable"
           value={statCounts.stable}
           sub="Doing well"
-          icon={<span className="text-xl">✅</span>}
+          icon={<CheckCircle2 className="w-5 h-5" />}
           color="safe"
           trend="down"
-          trendValue={`${filteredCases.filter((c) => c.trend === "improving").length} improving`}
+          trendValue={`${liveSummary?.cases_improving ?? filteredCases.filter((c) => c.trend === "improving").length} improving`}
         />
       </div>
 
       {/* Global Filters */}
-      <div className="flex flex-wrap items-center gap-3 bg-white p-3 rounded-2xl border border-slate-100 shadow-sm">
-        <div className="flex items-center gap-2 text-slate-400 pl-2 pr-1">
-          <span className="text-lg">⚙️</span>
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Filters</span>
+      <div className="flex flex-wrap items-center gap-2.5 bg-white p-3 rounded-2xl border border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+        <div className="flex items-center gap-2 text-slate-500 pl-2 pr-1">
+          <SlidersHorizontal className="w-4 h-4 text-navy-600" />
+          <span className="text-xs font-bold uppercase tracking-wider">Filters</span>
         </div>
         <select
           value={districtFilter}
           onChange={(e) => setDistrictFilter(e.target.value)}
-          className="bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium rounded-xl px-4 py-2.5 outline-none focus:border-navy-500 focus:bg-white transition-colors cursor-pointer"
+          className="bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-medium rounded-xl px-3.5 py-2 outline-none focus:border-navy-500 focus:bg-white transition-colors cursor-pointer"
         >
           <option value="all">All Districts</option>
           {districts.map((d) => (
@@ -190,7 +224,7 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
         <select
           value={riskFilter}
           onChange={(e) => setRiskFilter(e.target.value)}
-          className="bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium rounded-xl px-4 py-2.5 outline-none focus:border-navy-500 focus:bg-white transition-colors cursor-pointer"
+          className="bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-medium rounded-xl px-3.5 py-2 outline-none focus:border-navy-500 focus:bg-white transition-colors cursor-pointer"
         >
           <option value="all">All Risk Levels</option>
           <option value="critical">Critical</option>
@@ -201,7 +235,7 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium rounded-xl px-4 py-2.5 outline-none focus:border-navy-500 focus:bg-white transition-colors cursor-pointer"
+          className="bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-medium rounded-xl px-3.5 py-2 outline-none focus:border-navy-500 focus:bg-white transition-colors cursor-pointer"
         >
           <option value="all">All Case Statuses</option>
           <option value="active">Active</option>
@@ -212,30 +246,41 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
           type="date"
           value={dateFilter}
           onChange={(e) => setDateFilter(e.target.value)}
-          className="bg-slate-50 border border-slate-200 text-slate-700 text-sm font-medium rounded-xl px-4 py-2.5 outline-none focus:border-navy-500 focus:bg-white transition-colors cursor-pointer"
+          aria-label="Filter from date"
+          className="bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-medium rounded-xl px-3.5 py-2 outline-none focus:border-navy-500 focus:bg-white transition-colors cursor-pointer"
         />
         {hasActiveFilters && (
           <button
             onClick={resetFilters}
-            className="ml-auto text-xs font-semibold text-navy-700 bg-navy-50 hover:bg-navy-100 px-3 py-2 rounded-xl transition-colors"
+            className="ml-auto inline-flex items-center gap-1.5 text-xs font-semibold text-navy-700 bg-navy-50 hover:bg-navy-100 px-3 py-2 rounded-xl transition-colors cursor-pointer"
           >
+            <RotateCcw className="w-3.5 h-3.5" />
             Reset Filters
           </button>
         )}
       </div>
 
-      {/* ── Upcoming Legal Milestones ───────────────────────────────── */}
+      {/* Upcoming Legal Milestones */}
       <Card padding="lg">
         <SectionHeader
           title="Upcoming Legal Milestones"
-          subtitle="Cases with hearings in the next 14 days — pre-emptive counselling recommended"
+          subtitle="Cases with hearings in the next 14 days — click any row to open the case profile"
+          action={
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-navy-700 bg-navy-50 px-2.5 py-1 rounded-full">
+              <CalendarClock className="w-3.5 h-3.5" />
+              Pre-hearing priority
+            </span>
+          }
         />
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[700px]">
+          <table className="w-full min-w-[720px]">
             <thead>
               <tr className="border-b border-slate-100">
-                {["Case ID", "Upcoming Event", "Days Left", "Current Risk", "Trend", "Suggested Action"].map((h) => (
-                  <th key={h} className="text-xs font-semibold text-slate-400 text-left pb-3 pr-4 uppercase tracking-wider">
+                {["Case ID", "Upcoming Event", "Days Left", "Current Risk", "Trend", "Suggested Action", ""].map((h) => (
+                  <th
+                    key={h}
+                    className="text-[11px] font-bold text-slate-500 text-left pb-3 pr-4 uppercase tracking-wider"
+                  >
                     {h}
                   </th>
                 ))}
@@ -247,81 +292,70 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
                   id: "MH-2026-0041",
                   event: "Final hearing",
                   days: 5,
-                  risk: "High" as const,
-                  riskColor: "#EF4444",
-                  riskBg: "#FEF2F2",
-                  trend: "↑ Increasing",
-                  trendColor: "#EF4444",
+                  risk: "high" as const,
+                  trend: "declining" as const,
                   action: "Schedule proactive counselling session before hearing",
                 },
                 {
                   id: "MH-2026-0028",
                   event: "Cross-examination",
                   days: 8,
-                  risk: "Critical" as const,
-                  riskColor: "#BE123C",
-                  riskBg: "#FFF1F2",
-                  trend: "↑ Increasing",
-                  trendColor: "#EF4444",
+                  risk: "critical" as const,
+                  trend: "declining" as const,
                   action: "Immediate counsellor contact + safety protocol review",
                 },
                 {
                   id: "MH-2026-0015",
                   event: "Mediation session",
                   days: 10,
-                  risk: "Moderate" as const,
-                  riskColor: "#D97706",
-                  riskBg: "#FFFBEB",
-                  trend: "→ Stable",
-                  trendColor: "#94A3B8",
+                  risk: "moderate" as const,
+                  trend: "stable" as const,
                   action: "Check-in call 2 days before; provide coping resources",
                 },
                 {
                   id: "MH-2026-0037",
                   event: "Witness deposition",
                   days: 13,
-                  risk: "Moderate" as const,
-                  riskColor: "#D97706",
-                  riskBg: "#FFFBEB",
-                  trend: "↓ Improving",
-                  trendColor: "#16A34A",
+                  risk: "moderate" as const,
+                  trend: "improving" as const,
                   action: "Continue current support plan; monitor check-in frequency",
                 },
               ].map((row) => (
-                <tr key={row.id} className="border-b border-slate-50 hover:bg-slate-50 transition-smooth">
-                  <td className="py-3 pr-4">
-                    <span className="text-xs font-mono-data text-slate-700 font-semibold">{row.id}</span>
+                <tr
+                  key={row.id}
+                  onClick={() => onSelectCase(row.id)}
+                  className="group border-b border-slate-100/80 last:border-0 hover:bg-navy-50/40 transition-smooth cursor-pointer"
+                >
+                  <td className="py-3.5 pr-4">
+                    <span className="text-xs font-mono-data text-navy-800 font-semibold bg-slate-100 px-2 py-1 rounded-md">
+                      {row.id}
+                    </span>
                   </td>
-                  <td className="py-3 pr-4">
-                    <span className="text-sm font-semibold text-navy-900">{row.event}</span>
+                  <td className="py-3.5 pr-4">
+                    <span className="text-sm font-semibold text-navy-950">{row.event}</span>
                   </td>
-                  <td className="py-3 pr-4">
+                  <td className="py-3.5 pr-4">
                     <span
-                      className="inline-flex items-center text-xs font-bold px-2.5 py-1 rounded-full"
-                      style={{
-                        color: row.days <= 7 ? '#BE123C' : '#D97706',
-                        backgroundColor: row.days <= 7 ? '#FFF1F2' : '#FFFBEB',
-                      }}
+                      className={`inline-flex items-center text-xs font-bold px-2.5 py-1 rounded-full tabular-nums ${
+                        row.days <= 7
+                          ? "bg-critical-50 text-critical-700 ring-1 ring-inset ring-critical-200"
+                          : "bg-risk-50 text-risk-700 ring-1 ring-inset ring-risk-200"
+                      }`}
                     >
                       {row.days} days
                     </span>
                   </td>
-                  <td className="py-3 pr-4">
-                    <span
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full"
-                      style={{ color: row.riskColor, backgroundColor: row.riskBg }}
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full inline-block" style={{ backgroundColor: row.riskColor }} />
-                      {row.risk}
-                    </span>
+                  <td className="py-3.5 pr-4">
+                    <RiskBadge level={row.risk} size="sm" />
                   </td>
-                  <td className="py-3 pr-4">
-                    <span className="text-xs font-semibold" style={{ color: row.trendColor }}>
-                      {row.trend}
-                    </span>
+                  <td className="py-3.5 pr-4">
+                    <TrendChip trend={row.trend} />
                   </td>
-                  <td className="py-3">
+                  <td className="py-3.5 pr-4">
                     <span className="text-xs text-slate-600 leading-relaxed">{row.action}</span>
+                  </td>
+                  <td className="py-3.5 text-right">
+                    <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-navy-600 group-hover:translate-x-0.5 transition-all inline" />
                   </td>
                 </tr>
               ))}
@@ -340,7 +374,10 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
               title="Active Alerts"
               subtitle={`${unresolvedAlerts.length} alerts require attention`}
               action={
-                <button onClick={onGoAlerts} className="text-xs text-navy-700 font-semibold hover:underline">
+                <button
+                  onClick={onGoAlerts}
+                  className="text-xs text-navy-700 font-semibold hover:underline cursor-pointer"
+                >
                   View all →
                 </button>
               }
@@ -363,8 +400,8 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
               ))}
               {unresolvedAlerts.length === 0 && (
                 <div className="py-8 text-center text-slate-400">
-                  <p className="text-2xl mb-2">✅</p>
-                  <p className="text-sm font-semibold">No active alerts</p>
+                  <CheckCircle2 className="w-8 h-8 text-safe-500 mx-auto mb-2" />
+                  <p className="text-sm font-semibold text-slate-600">No active alerts</p>
                 </div>
               )}
             </div>
@@ -375,16 +412,38 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
             <SectionHeader title="Recent Interventions" subtitle="Actions taken in the last 24 hours" />
             <div className="pt-2">
               {[
-                { time: "10:30 AM", type: "Emergency Call", case: "MH-2026-0028", note: "Connected with victim. De-escalated panic attack. Local support notified." },
-                { time: "09:15 AM", type: "Counselling Session", case: "MH-2026-0041", note: "Completed pre-hearing coping strategy session." },
-                { time: "Yesterday", type: "Resource Sent", case: "MH-2026-0015", note: "Sent guided meditation and legal FAQ via text." }
+                {
+                  time: "10:30 AM",
+                  type: "Emergency Call",
+                  case: "MH-2026-0028",
+                  note: "Connected with victim. De-escalated panic attack. Local support notified.",
+                },
+                {
+                  time: "09:15 AM",
+                  type: "Counselling Session",
+                  case: "MH-2026-0041",
+                  note: "Completed pre-hearing coping strategy session.",
+                },
+                {
+                  time: "Yesterday",
+                  type: "Resource Sent",
+                  case: "MH-2026-0015",
+                  note: "Sent guided meditation and legal FAQ via text.",
+                },
               ].map((inv, idx, arr) => (
                 <div key={idx} className="flex gap-4 relative">
-                  {idx !== arr.length - 1 && <div className="absolute left-[85px] top-6 bottom-0 w-0.5 bg-slate-100 -mb-2" />}
-                  <div className="w-[60px] shrink-0 text-right text-xs text-slate-400 font-semibold pt-1">{inv.time}</div>
-                  <div className="w-2.5 h-2.5 rounded-full bg-navy-400 shrink-0 mt-1.5 shadow-[0_0_0_4px_#fff]" />
+                  {idx !== arr.length - 1 && (
+                    <div className="absolute left-[85px] top-6 bottom-0 w-0.5 bg-slate-100 -mb-2" />
+                  )}
+                  <div className="w-[60px] shrink-0 text-right text-xs text-slate-400 font-semibold pt-1">
+                    {inv.time}
+                  </div>
+                  <div className="w-2.5 h-2.5 rounded-full bg-navy-500 shrink-0 mt-1.5 ring-4 ring-white" />
                   <div className="flex-1 pb-6">
-                    <p className="text-sm font-bold text-navy-900">{inv.type} <span className="font-normal text-slate-400 mx-1">·</span> <span className="font-semibold text-slate-600">{inv.case}</span></p>
+                    <p className="text-sm font-bold text-navy-950">
+                      {inv.type} <span className="font-normal text-slate-400 mx-1">·</span>{" "}
+                      <span className="font-mono-data text-xs font-semibold text-slate-600">{inv.case}</span>
+                    </p>
                     <p className="text-sm text-slate-600 mt-1 leading-relaxed">{inv.note}</p>
                   </div>
                 </div>
@@ -394,18 +453,26 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
 
           {/* Weekly check-in chart */}
           <Card padding="lg">
-            <SectionHeader title="Weekly Check-in Completion" subtitle="Daily completed vs missed check-ins" />
-            <ResponsiveContainer width="100%" height={200}>
+            <SectionHeader
+              title="Weekly Check-in Completion"
+              subtitle="Daily completed vs missed check-ins"
+            />
+            <ResponsiveContainer width="100%" height={210}>
               <BarChart data={weeklyCheckIns} margin={{ top: 4, right: 4, left: -20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                <XAxis dataKey="day" tick={{ fontSize: 12, fill: "#94A3B8" }} tickLine={false} axisLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: "#94A3B8" }} tickLine={false} axisLine={false} />
+                <XAxis dataKey="day" tick={{ fontSize: 12, fill: "#64748B" }} tickLine={false} axisLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: "#64748B" }} tickLine={false} axisLine={false} />
                 <Tooltip
-                  contentStyle={{ fontSize: 12, borderRadius: 10, border: "1px solid #E2E8F0" }}
+                  contentStyle={{
+                    fontSize: 12,
+                    borderRadius: 12,
+                    border: "1px solid #E2E8F0",
+                    boxShadow: "0 8px 20px rgba(15,23,42,0.08)",
+                  }}
                 />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="completed" name="Completed" fill="#16A34A" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="missed" name="Missed" fill="#FCA5A5" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="completed" name="Completed" fill="#16A34A" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="missed" name="Missed" fill="#FCA5A5" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </Card>
@@ -416,35 +483,48 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
           {/* Risk Overview */}
           <Card padding="lg">
             <SectionHeader title="Risk Overview" subtitle={`${filteredCases.length} matching cases`} />
-            <ResponsiveContainer width="100%" height={160}>
-              <PieChart>
-                <Pie
-                  data={dynamicDistribution}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={50}
-                  outerRadius={72}
-                  dataKey="value"
-                  paddingAngle={3}
-                >
-                  {dynamicDistribution.map((entry, i) => (
-                    <Cell key={i} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip
-                  contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid #E2E8F0" }}
-                  formatter={(v, name) => [`${v ?? ""} cases`, String(name)]}
-                />
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="space-y-1.5 mt-2">
+            <div className="relative">
+              <ResponsiveContainer width="100%" height={170}>
+                <PieChart>
+                  <Pie
+                    data={dynamicDistribution}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={52}
+                    outerRadius={74}
+                    dataKey="value"
+                    paddingAngle={3}
+                  >
+                    {dynamicDistribution.map((entry, i) => (
+                      <Cell key={i} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{
+                      fontSize: 12,
+                      borderRadius: 10,
+                      border: "1px solid #E2E8F0",
+                      boxShadow: "0 6px 16px rgba(15,23,42,0.08)",
+                    }}
+                    formatter={(v, name) => [`${v ?? ""} cases`, String(name)]}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-2xl font-bold font-display text-navy-950 tabular-nums leading-none">
+                  {filteredCases.length}
+                </span>
+                <span className="text-[11px] text-slate-500 font-medium mt-0.5">Cases</span>
+              </div>
+            </div>
+            <div className="space-y-2 mt-2">
               {dynamicDistribution.map((d) => (
-                <div key={d.name} className="flex items-center justify-between">
+                <div key={d.name} className="flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: d.color }} />
-                    <span className="text-xs text-slate-600">{d.name}</span>
+                    <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: d.color }} />
+                    <span className="text-slate-600 font-medium">{d.name}</span>
                   </div>
-                  <span className="text-xs font-bold font-display text-slate-700">{d.value}</span>
+                  <span className="font-bold font-display text-slate-800 tabular-nums">{d.value}</span>
                 </div>
               ))}
             </div>
@@ -455,69 +535,78 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
             <SectionHeader
               title="High-priority cases"
               subtitle="High & critical risk"
-              action={
-                <RiskBadge level="critical" size="sm" />
-              }
+              action={<RiskBadge level="critical" size="sm" />}
             />
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {criticalCases.map((c) => (
                 <div
                   key={c.id}
                   onClick={() => onSelectCase(c.id)}
-                  className="flex items-center gap-3 p-3 rounded-xl border border-slate-100 hover:border-navy-200 hover:bg-slate-50 cursor-pointer transition-smooth"
+                  className="flex items-center gap-3 p-3 rounded-xl border border-slate-200/70 hover:border-navy-300 hover:bg-slate-50 cursor-pointer transition-smooth"
                 >
                   <Avatar name={c.victimName} size="md" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-navy-900 font-display truncate">{c.victimName}</p>
-                    <div className="flex items-center gap-2 mt-0.5">
+                    <p className="text-sm font-semibold text-navy-950 font-display truncate">
+                      {c.victimName}
+                    </p>
+                    <div className="flex items-center gap-2 mt-1">
                       <RiskGauge score={c.riskScore} size={32} />
                       <TrendChip trend={c.trend} />
                     </div>
                   </div>
                   {c.alertCount > 0 && (
-                    <span className="text-xs bg-critical-600 text-white px-1.5 py-0.5 rounded-full font-bold shrink-0">
+                    <span className="text-xs bg-critical-600 text-white px-2 py-0.5 rounded-full font-bold shrink-0 tabular-nums">
                       {c.alertCount}
                     </span>
                   )}
                 </div>
               ))}
               {criticalCases.length === 0 && (
-                <p className="text-xs text-slate-400 text-center py-4">No high or critical cases match the active filters.</p>
+                <p className="text-xs text-slate-400 text-center py-4">
+                  No high or critical cases match the active filters.
+                </p>
               )}
             </div>
           </Card>
 
           {/* Quick stats — Today at a Glance */}
-          <Card padding="lg" className="bg-white border border-slate-100">
-            {/* Section heading */}
-            <p
-              className="text-xs font-bold uppercase tracking-widest mb-4"
-              style={{ color: '#172033', letterSpacing: '0.08em' }}
-            >
-              Today at a Glance
-            </p>
+          <Card padding="lg">
+            <div className="flex items-center justify-between mb-4">
+              <p className="text-xs font-bold uppercase tracking-widest text-navy-950">
+                Today at a Glance
+              </p>
+              <Activity className="w-4 h-4 text-navy-600" />
+            </div>
             <div className="space-y-4">
               {[
-                { label: "Counsellors on duty",  value: "6",      accent: "#3B5BDB" },
-                { label: "Sessions completed",    value: "34",     accent: "#16A34A" },
-                { label: "Avg response time",     value: "18 min", accent: "#D97706" },
-                { label: "Cases improving",       value: "12",     accent: "#3B5BDB" },
+                {
+                  label: "Counsellors on duty",
+                  value: String(liveSummary?.counsellors_on_duty ?? 6),
+                  accent: "#3B5BDB",
+                },
+                {
+                  label: "Active monitored cases",
+                  value: String(liveSummary?.total_active_cases ?? cases.length),
+                  accent: "#16A34A",
+                },
+                {
+                  label: "Avg response time",
+                  value: liveSummary?.avg_response_time ?? "5m",
+                  accent: "#D97706",
+                },
+                {
+                  label: "Cases improving",
+                  value: String(liveSummary?.cases_improving ?? 1),
+                  accent: "#3B5BDB",
+                },
               ].map(({ label, value, accent }) => (
                 <div
                   key={label}
                   className="flex items-center justify-between pl-3 py-0.5"
                   style={{ borderLeft: `3px solid ${accent}` }}
                 >
-                  <span
-                    className="text-xs font-medium leading-tight"
-                    style={{ color: '#52627A' }}
-                  >
-                    {label}
-                  </span>
-                  <span
-                    className="text-xl font-bold font-display tabular-nums"
-                    style={{ color: '#172033' }}
-                  >
+                  <span className="text-xs font-medium text-slate-600">{label}</span>
+                  <span className="text-xl font-bold font-display tabular-nums text-navy-950">
                     {value}
                   </span>
                 </div>
@@ -533,7 +622,10 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
           title="Recent Cases"
           subtitle={`Showing ${filteredCases.length} of ${cases.length} cases`}
           action={
-            <button onClick={onViewAllCases} className="text-xs text-navy-700 font-semibold hover:underline">
+            <button
+              onClick={onViewAllCases}
+              className="text-xs text-navy-700 font-semibold hover:underline cursor-pointer"
+            >
               View all cases →
             </button>
           }
@@ -542,11 +634,16 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
           <table className="w-full min-w-[640px]">
             <thead>
               <tr className="border-b border-slate-100">
-                {["Victim", "Case No.", "Case Type", "Risk Score", "Last Check-in", "Trend", "Alerts"].map((h) => (
-                  <th key={h} className="text-xs font-semibold text-left pb-3 pr-4 uppercase tracking-wider" style={{ color: '#52627A' }}>
-                    {h}
-                  </th>
-                ))}
+                {["Victim", "Case No.", "Case Type", "Risk Score", "Last Check-in", "Trend", "Alerts"].map(
+                  (h) => (
+                    <th
+                      key={h}
+                      className="text-[11px] font-bold text-slate-500 text-left pb-3 pr-4 uppercase tracking-wider"
+                    >
+                      {h}
+                    </th>
+                  )
+                )}
               </tr>
             </thead>
             <tbody>
@@ -554,19 +651,25 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
                 <tr
                   key={c.id}
                   onClick={() => onSelectCase(c.id)}
-                  className="border-b border-slate-50 hover:bg-slate-50 cursor-pointer transition-smooth"
+                  className="border-b border-slate-100/80 last:border-0 hover:bg-navy-50/40 cursor-pointer transition-smooth"
                 >
                   <td className="py-3 pr-4">
                     <div className="flex items-center gap-2.5">
                       <Avatar name={c.victimName} size="sm" />
                       <div>
-                        <p className="text-sm font-semibold font-display" style={{ color: '#172033' }}>{c.victimName}</p>
-                        <p className="text-xs" style={{ color: '#718096' }}>{c.city} · {c.language}</p>
+                        <p className="text-sm font-semibold font-display text-navy-950">
+                          {c.victimName}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          {c.city} · {c.language}
+                        </p>
                       </div>
                     </div>
                   </td>
                   <td className="py-3 pr-4">
-                    <span className="text-xs font-mono-data text-slate-600">{c.caseNumber}</span>
+                    <span className="text-xs font-mono-data text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
+                      {c.caseNumber}
+                    </span>
                   </td>
                   <td className="py-3 pr-4">
                     <span className="text-xs text-slate-600">{c.caseType}</span>
@@ -585,7 +688,7 @@ export default function OverviewPage({ onSelectCase, onGoAlerts, onViewAllCases 
                   </td>
                   <td className="py-3">
                     {c.alertCount > 0 ? (
-                      <span className="text-xs bg-critical-100 text-critical-700 font-bold px-2 py-0.5 rounded-full">
+                      <span className="text-xs bg-critical-50 text-critical-700 ring-1 ring-inset ring-critical-200 font-bold px-2.5 py-0.5 rounded-full">
                         {c.alertCount} alert{c.alertCount > 1 ? "s" : ""}
                       </span>
                     ) : (
